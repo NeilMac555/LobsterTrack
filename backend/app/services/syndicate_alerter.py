@@ -454,6 +454,22 @@ class SyndicateAlerter:
         )
 
         if success:
+            # Public teaser: match and kickoff time only, once per match.
+            # Sent only after the Pro alert has gone, and a failure here
+            # must never affect the Pro alert.
+            try:
+                already_teased = (
+                    db.query(SyndicateAlert.id)
+                    .filter(SyndicateAlert.match_id == match.id)
+                    .first()
+                ) is not None
+                if not already_teased:
+                    await telegram_notifier.send_teaser(
+                        match.home_team, match.away_team, minutes_to_ko
+                    )
+            except Exception as e:
+                logger.warning("Teaser failed (Pro alert still went)", error=str(e))
+
             # Record that we sent this alert (store implied prob change)
             alert = SyndicateAlert(
                 match_id=match.id,

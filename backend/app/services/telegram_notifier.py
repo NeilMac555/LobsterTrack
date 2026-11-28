@@ -17,6 +17,7 @@ class TelegramNotifier:
     def __init__(self):
         self.bot_token = settings.telegram_bot_token
         self.channel_id = settings.telegram_channel_id
+        self.teaser_channel_id = settings.telegram_teaser_channel_id
         self.base_url = f"https://api.telegram.org/bot{self.bot_token}"
 
     def is_configured(self) -> bool:
@@ -96,14 +97,52 @@ https://www.steamwatch.io"""
 
         return await self._send_message(message)
 
-    async def _send_message(self, text: str) -> bool:
-        """Send a message to the Telegram channel."""
+    @staticmethod
+    def render_teaser(home_team: str, away_team: str, minutes_to_kickoff: int) -> str:
+        """The public teaser for a Pro alert. Wording approved by Neil, 2026-11-28.
+
+        It shows the match and the time to kickoff and nothing else. The
+        blocked-out lines are a fixed pattern on purpose: their length,
+        the header and the best-price line are the same on every teaser,
+        so the layout can never hint at the side, the price or the size
+        of the move. Do not pass any of those values in here.
+        """
+        hours, mins = divmod(max(minutes_to_kickoff, 0), 60)
+        time_str = f"{hours}h {mins}m" if hours > 0 else f"{mins}m"
+        return f"""🚨 LATE SHARP ACTION
+
+{home_team} vs {away_team}
+→ ██████ @ █.██
+↓ █.█pp implied prob
+💰 Best price: █.██ @ ██████
+⏱ Kickoff: {time_str}
+
+🔒 Side and price are live for Pro members now.
+
+Get full access to the new and improved SteamWatch Pro:
+https://www.steamwatch.io/pro
+Code STEAM50, 50% off for life"""
+
+    async def send_teaser(self, home_team: str, away_team: str, minutes_to_kickoff: int) -> bool:
+        """Post the teaser to the public channel. False when no teaser channel is set."""
+        if not (self.bot_token and self.teaser_channel_id):
+            return False
+        if str(self.teaser_channel_id) == str(self.channel_id):
+            # Never post a teaser into the Pro channel itself.
+            return False
+        return await self._send_message(
+            self.render_teaser(home_team, away_team, minutes_to_kickoff),
+            chat_id=self.teaser_channel_id,
+        )
+
+    async def _send_message(self, text: str, chat_id: Optional[str] = None) -> bool:
+        """Send a message to the Telegram channel (the Pro channel unless chat_id is given)."""
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 response = await client.post(
                     f"{self.base_url}/sendMessage",
                     json={
-                        "chat_id": self.channel_id,
+                        "chat_id": chat_id or self.channel_id,
                         "text": text,
                         "parse_mode": "HTML",
                         "disable_web_page_preview": True

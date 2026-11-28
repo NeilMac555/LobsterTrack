@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # Telegram notifications
     telegram_bot_token: str = ""
     telegram_channel_id: str = ""
+    # Public channel that gets a teaser (match and kickoff time only) each
+    # time a Pro alert fires. Empty = no teasers are sent.
+    telegram_teaser_channel_id: str = ""
     admin_notify_email: str = "neilmac@bookieinsiders.io"  # Where sign-up/payment alerts go
 
     # Auth
