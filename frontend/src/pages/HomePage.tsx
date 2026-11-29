@@ -8,13 +8,14 @@ import { getMatches, getStats, getBiggestMovers, getTelegramResults } from '../a
 import type { MatchSummary, BiggestMover, SteamResultsData, Stats } from '../types';
 import { LEAGUE_CONFIG, LEAGUE_SLUGS, leaguePath } from '../types';
 import MatchRow, { MatchRowHeader } from '../components/MatchRow';
+import HomeHero from '../components/HomeHero';
 import Sparkline from '../components/Sparkline';
 import LeagueLogo from '../components/LeagueLogo';
 import TeamBadge from '../components/TeamBadge';
 import { SteamGuideModal, HelpButton } from '../components/SteamGuideModal';
 import { useAuth } from '../contexts/AuthContext';
 import LoginModal from '../components/LoginModal';
-import { toDisplayDate, dayGroupLabel, formatKickoff, type TimeMode } from '../utils/time';
+import { toDisplayDate, dayGroupLabel, formatKickoff, parseUtc, type TimeMode } from '../utils/time';
 import { useTimePreference } from '../contexts/TimePreferenceContext';
 import { useOddsFormat } from '../contexts/OddsFormatContext';
 import { formatOdds } from '../utils/odds';
@@ -162,9 +163,6 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
       .finally(() => setLoadingAllAlerts(false));
   };
 
-  // The hero only calls the alerts profitable while the live record says so.
-  const alertsInProfit = !!alertRecord && alertRecord.total_moves > 0 && (alertRecord.profit_units ?? 0) > 0;
-
   const groupedMatches = useMemo(() => groupMatchesByDay(matches, timeMode), [matches, timeMode]);
   const leagueConfig = league ? LEAGUE_CONFIG[league] : null;
   const marketMovers = useMemo(() => biggestMovers.slice(0, 4), [biggestMovers]);
@@ -175,7 +173,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
     // The API returns movers ordered by movement size, so the first
     // eligible fixture is the largest move kicking off in the next 72 hours.
     return biggestMovers.find((mover) => {
-      const kickoff = new Date(mover.commence_time).getTime();
+      const kickoff = parseUtc(mover.commence_time).getTime();
       return Number.isFinite(kickoff) && kickoff >= now && kickoff <= threeDaysFromNow;
     }) ?? null;
   }, [biggestMovers, clockNow]);
@@ -207,162 +205,16 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
         </Helmet>
       )}
 
-      {/* Hero — sells the Pro Telegram alerts (copy approved by Neil,
-          2026-11-27). Every figure is read live from the delivered-alert
-          record, never typed in, and the word "Profitable" only shows
-          while that record is in profit. Still descriptive, not
-          explanatory: no claim to know WHY a price moved, and the alert
-          rules (threshold, window) are not stated anywhere on this page. */}
-      {!league && (
-        <div className="mb-5 sm:mb-7 grid lg:grid-cols-[0.9fr_1.4fr] gap-5 lg:gap-8 items-stretch">
-          <div className="px-1 sm:px-2 py-5 sm:py-8 text-left flex flex-col justify-center">
-          <h1 className="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
-            {alertsInProfit ? 'Profitable steam alerts, straight to Telegram.' : 'Steam alerts, straight to Telegram.'}
-          </h1>
-          <p className="text-slate-300 text-sm sm:text-base mt-3 sm:mt-4 max-w-lg leading-relaxed font-mono">
-            {alertRecord && alertRecord.total_moves > 0 && (
-              <>
-                {alertRecord.total_moves} alerts since 1 September. {alertRecord.total_wins} winners.{' '}
-                <span className={alertsInProfit ? 'text-emerald-400 font-bold' : 'font-bold'}>
-                  {signed(alertRecord.profit_units ?? 0, 2)} units
-                  {alertRecord.roi_percent != null && <>, {signed(alertRecord.roi_percent, 1)}% ROI</>}
-                </span>.{' '}
-              </>
-            )}
-            Every alert is logged at the Pinnacle price when it fired, and the full record is public.
-          </p>
-          <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-lg leading-relaxed font-mono">
-            <span className="text-white font-bold">Now faster.</span> Prices are checked every 6 minutes on matchday and every 2 minutes before kickoff.
-          </p>
-          <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-start gap-3">
-            {/* Alerts go to the private Pro channel. Members get their own
-                invite link; everyone else is sent to the Pro page. */}
-            {isSubscribed ? (
-              <button type="button" onClick={() => joinTelegram()} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#2AABEE] hover:bg-[#229ED9] text-white font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.12em] transition-colors">
-                Join Pro Telegram Alerts
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-              </button>
-            ) : (
-              <Link to="/pro" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#2AABEE] hover:bg-[#229ED9] text-white font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.12em] transition-colors">
-                Get Pro Steam Alerts
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-              </Link>
-            )}
-            <a
-              href="#alert-record"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.12em] transition-colors"
-            >
-              See the full record
-            </a>
-          </div>
-          {!isSubscribed && (
-            <p className="text-slate-300 text-xs sm:text-sm mt-4 font-mono">
-              Pro is €19.99 a month. Code <span className="text-white font-bold">STEAM50</span> gets 50% off for life.
-            </p>
-          )}
-          <p className="text-slate-500 text-[11px] sm:text-xs mt-3 max-w-lg leading-relaxed">
-            Level stakes, 1 unit per alert. Past results are no guarantee of future results.
-          </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-700/60 bg-slate-800/90 px-5 sm:px-7 py-5 sm:py-6 card-shadow min-h-[220px] flex flex-col justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white">Top move now</h2>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-            </div>
-            {moversState !== 'ready' ? (
-              <p role="status" className="py-6 text-sm text-slate-300">
-                {moversState === 'loading' ? 'Loading market moves…' : 'Market moves are temporarily unavailable.'}
-              </p>
-            ) : topMover ? (() => {
-              const mover = topMover;
-              const shortening = mover.direction === 'down';
-              const selectionBadgeUrl = mover.outcome === 'home'
-                ? mover.home_badge_url
-                : mover.outcome === 'away'
-                  ? mover.away_badge_url
-                  : null;
-              return (
-                <Link to={`/match/${mover.match_id}`} className="grid sm:grid-cols-[1fr_auto_1fr] items-center gap-5 mt-4 group">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-[0.16em] text-slate-500 font-mono mb-3">Backed selection</div>
-                    {selectionBadgeUrl !== null || mover.outcome === 'home' || mover.outcome === 'away' ? (
-                      <>
-                        <div className="flex items-center gap-3 text-white font-semibold text-lg">
-                          <TeamBadge team={mover.outcome_name} badgeUrl={selectionBadgeUrl} size="lg" />
-                          <span>{mover.outcome_name}</span>
-                        </div>
-                        <div className="mt-4 text-xs text-slate-500">
-                          {mover.home_team} <span className="text-slate-600">vs</span> {mover.away_team}
-                        </div>
-                      </>
-                    ) : (
-                      /* Totals, handicaps and the draw have no club to badge, so the
-                         fixture leads with both crests and the selection sits under it
-                         (Neil, 2026-09-06: "why no team names or logo?"). */
-                      <>
-                        <div className="flex items-center gap-3 text-white font-semibold text-lg">
-                          <div className="flex items-center -space-x-1.5">
-                            <TeamBadge team={mover.home_team} badgeUrl={mover.home_badge_url} size="lg" />
-                            <TeamBadge team={mover.away_team} badgeUrl={mover.away_badge_url} size="lg" />
-                          </div>
-                          <span className="leading-tight">
-                            {mover.home_team} <span className="text-slate-500 font-normal">vs</span> {mover.away_team}
-                          </span>
-                        </div>
-                        <div className="mt-3 inline-flex items-center gap-2 rounded-md border border-slate-700/60 bg-slate-900/60 px-2.5 py-1">
-                          <span className="text-[10px] uppercase tracking-[0.12em] text-slate-500 font-mono">
-                            {mover.market === 'totals' ? 'Total goals' : mover.market === 'spreads' ? 'Asian handicap' : 'Match odds'}
-                          </span>
-                          <span className="font-mono font-semibold text-white text-sm">{mover.outcome_name}</span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  <div className="hidden sm:block h-24 w-px bg-slate-700" />
-                  <div>
-                    <div className={`font-mono text-base ${shortening ? 'text-red-400' : 'text-emerald-400'}`}>
-                      {shortening ? 'Shortened' : 'Drifted'} <span className="text-2xl ml-1">{Math.abs(mover.movement_percent).toFixed(1)}%</span>
-                    </div>
-                    <div className="flex items-end gap-4 mt-3">
-                      <div className="font-mono">
-                        <div className="text-[10px] uppercase tracking-widest text-slate-500">Open</div>
-                        <div className="text-2xl text-white">{formatOdds(mover.opening_odds, oddsFormat)}</div>
-                      </div>
-                      <span className="text-slate-500 pb-1">→</span>
-                      <div className="font-mono">
-                        <div className="text-[10px] uppercase tracking-widest text-slate-500">Now</div>
-                        <div className={`text-2xl ${shortening ? 'text-red-400' : 'text-emerald-400'}`}>{formatOdds(mover.current_odds, oddsFormat)}</div>
-                      </div>
-                    </div>
-                    <div className="hidden sm:block w-full h-20 mt-4">
-                      <Sparkline
-                        values={mover.sparkline}
-                        width={360}
-                        height={80}
-                        color={shortening ? '#f87171' : '#34d399'}
-                        className="block w-full h-full"
-                      />
-                    </div>
-                    <div className="mt-4 text-right text-[11px] text-slate-500 font-mono">
-                      {LEAGUE_CONFIG[mover.sport_key]?.name} · {formatKickoff(mover.commence_time, 'EEE, HH:mm', timeMode)}
-                    </div>
-                  </div>
-                </Link>
-              );
-            })() : (
-              <div className="py-12 text-center text-slate-500 font-mono">Waiting for the next move…</div>
-            )}
-          </div>
-        </div>
-      )}
+      {!league && <HomeHero
+        record={alertRecord}
+        recordState={alertsState}
+        mover={topMover}
+        moversState={moversState}
+        isSubscribed={isSubscribed}
+        joinTelegram={joinTelegram}
+        timeMode={timeMode}
+        oddsFormat={oddsFormat}
+      />}
 
       {/* Terminal-style stat strip — live snapshot of what SteamWatch is tracking.
           Only shown on the main (unfiltered) homepage view. */}
