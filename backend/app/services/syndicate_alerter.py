@@ -93,6 +93,11 @@ def prob_movement(baseline_odds: float, current_odds: float) -> float:
     return implied_prob(current_odds) - implied_prob(baseline_odds)
 
 
+def stake_for_minutes(minutes: float) -> float:
+    # Same non-overlapping interval as the historical timing analysis.
+    return 2.0 if 30 <= minutes < 60 else 1.0
+
+
 class SyndicateAlerter:
     """
     Checks for Syndicate Move conditions and sends Telegram alerts.
@@ -430,6 +435,9 @@ class SyndicateAlerter:
         # to the message header when the move landed at odds at/above
         # SYNDICATE_FIRE_TIER_ODDS — the cohort where the data shows the
         # strongest +ROI inside the alert set.
+        sent_at = datetime.utcnow()
+        exact_minutes = (match.commence_time - sent_at).total_seconds() / 60
+        stake_units = stake_for_minutes(exact_minutes)
         high_conviction = current_odds >= SYNDICATE_FIRE_TIER_ODDS
         success = await telegram_notifier.send_syndicate_alert(
             home_team=match.home_team,
@@ -442,6 +450,7 @@ class SyndicateAlerter:
             market=market,
             best_price=best_price_info,
             high_conviction=high_conviction,
+            stake_units=stake_units,
         )
 
         if success:
@@ -451,14 +460,16 @@ class SyndicateAlerter:
                 market=market,
                 outcome=outcome,
                 movement_percent=prob_change,
-                odds_at_alert=current_odds
+                odds_at_alert=current_odds, alerted_at=sent_at
             )
             db.add(alert)
             db.flush()
-            from app.models import AlertPrice
+            from app.models import AlertPrice, AlertStake
             from datetime import timezone
             def utc_naive(value):
                 return datetime.fromisoformat(value).astimezone(timezone.utc).replace(tzinfo=None)
+            db.add(AlertStake(alert_id=alert.id, units=stake_units,
+                minutes_to_kickoff=exact_minutes, rule='30_to_under_60_minutes_2u_v1'))
             best = best_price_info
             db.add(AlertPrice(
                 alert_id=alert.id,

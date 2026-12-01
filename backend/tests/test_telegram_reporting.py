@@ -74,13 +74,37 @@ class TelegramReportingTests(unittest.TestCase):
   from unittest.mock import AsyncMock, Mock
   from types import SimpleNamespace
   self.add('future',sent=False,score=None)
-  match=self.db.get(Match,'future'); stamp=self.now.isoformat()+'+00:00'
+  match=self.db.get(Match,'future'); match.commence_time=datetime.utcnow()+timedelta(minutes=45); self.db.commit(); stamp=self.now.isoformat()+'+00:00'
   quote=dict(price=1.45,bookmaker='Smarkets',bookmaker_key='smarkets',captured_at=stamp,quote_updated_at=stamp,all=[])
   async def send():
    return await SyndicateAlerter()._send_alert_if_new(self.db,match,'1x2','home','H','Home',1.6,1.35,4,60)
   with patch('app.services.best_price_lookup.find_best_alternative_price',new=AsyncMock(return_value=quote)), patch('app.services.syndicate_alerter.telegram_notifier.send_syndicate_alert',new=AsyncMock(return_value=True)), patch.dict('sys.modules', {'app.services.tweet_generator': SimpleNamespace(post_late_steam_tweet=Mock())}):
    self.assertTrue(asyncio.run(send())); self.db.commit()
    self.assertFalse(asyncio.run(send()))
+  from app.models import AlertStake
+  self.assertEqual(self.db.query(AlertStake).count(),1)
+  self.assertEqual(self.db.query(AlertStake).one().units,2)
   self.assertEqual(self.db.query(AlertPrice).count(),1)
   self.assertEqual(self.db.query(AlertPrice).one().odds,1.45)
   self.assertEqual(self.db.query(SyndicateAlert).one().odds_at_alert,1.35)
+
+ def test_weighted_stakes_roi_losses_and_frozen_history(self):
+  from app.models import AlertStake
+  self.add('two_win',price=2.5);self.add('two_loss',score=(0,1));self.add('old',price=2)
+  for name in ['two_win','two_loss']:
+   alert=self.db.query(SyndicateAlert).filter_by(match_id=name).one()
+   self.db.add(AlertStake(alert_id=alert.id,units=2,minutes_to_kickoff=45,rule='test'))
+  self.db.commit()
+  report=asyncio.run(get_telegram_results(db=self.db,league=None,limit=200,days=None))
+  self.assertEqual(report.total_staked_units,5)
+  self.assertEqual(report.profit_units,2)
+  self.assertEqual(report.roi_percent,40)
+  self.assertEqual(report.profit_history[-1].profit_units,2)
+  self.assertEqual(next(m for m in report.moves if m.match_id=='old').stake_units,1)
+  self.db.get(Match,'two_win').commence_time+=timedelta(days=1);self.db.commit()
+  self.assertEqual(next(m for m in alert_moves(self.db) if m.match_id=='two_win').stake_units,2)
+
+ def test_stake_boundaries(self):
+  from app.services.syndicate_alerter import stake_for_minutes
+  for minutes,expected in [(29.999,1),(30,2),(45,2),(59.999,2),(60,1),(120,1),(-1,1)]:
+   self.assertEqual(stake_for_minutes(minutes),expected)

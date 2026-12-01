@@ -93,6 +93,7 @@ class SteamMoveResponse(BaseModel):
     team_name: str
     opening_odds: float
     previous_odds: float
+    stake_units: float = 1.0
     pinnacle_odds: Optional[float] = None
     tracked_bookmaker: Optional[str] = None
     price_basis: Optional[str] = None
@@ -143,6 +144,7 @@ class SteamProfitPoint(BaseModel):
 
 
 class SteamResultsResponse(BaseModel):
+    total_staked_units: Optional[float] = None
     """Public steam results with stats and full move history.
     Scoped to the current season (2026-08-22): season_label says which,
     and team_rankings only includes teams with at least

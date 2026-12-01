@@ -745,7 +745,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
             <p className="px-6 py-8 text-center text-slate-500 text-sm">No settled alerts yet this season</p>
           ) : (
             <>
-              <p className="px-4 py-3 text-xs text-slate-400">1u per alert, before commission. From 1 Dec 2026: best observed price from our comparison list at send time, or Pinnacle fallback. Earlier alerts retain Pinnacle prices. Quotes and exchange liquidity are not guaranteed.</p>
+              <p className="px-4 py-3 text-xs text-slate-400">Before commission. New alerts from 1 Dec 2026: 2u at 30 to under 60 minutes before kickoff; otherwise 1u. Historical stakes stay at 1u. Prices: best observed price from our comparison list at send time, or Pinnacle fallback. Earlier alerts retain Pinnacle prices. Quotes and exchange liquidity are not guaranteed.</p>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -759,7 +759,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
                   </thead>
                   <tbody className="divide-y divide-slate-700/50">
                     {alertRecord.moves.map((move) => {
-                      const pl = move.won ? move.current_odds - 1 : -1;
+                      const pl = (move.stake_units ?? 1) * (move.won ? move.current_odds - 1 : -1);
                       return (
                         <tr key={move.id} className="hover:bg-slate-700/20 transition-colors duration-150">
                           <td className="px-3 sm:px-6 py-3 text-slate-400 text-xs font-mono tabular-nums whitespace-nowrap">
@@ -773,7 +773,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
                           </td>
                           <td className="px-2 sm:px-4 py-3 text-center font-mono font-bold text-white tabular-nums">
                             {formatOdds(move.current_odds, oddsFormat)}
-                            <span className="block text-xs font-normal text-slate-400">{move.tracked_bookmaker || 'Pinnacle'}</span>
+                            <span className="block text-xs font-normal text-slate-400">{move.tracked_bookmaker || 'Pinnacle'} · {move.stake_units ?? 1}u</span>
                           </td>
                           <td className="hidden sm:table-cell px-2 sm:px-4 py-3 text-center font-mono text-slate-300 tabular-nums whitespace-nowrap">
                             {move.home_score}-{move.away_score}

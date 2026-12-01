@@ -1220,13 +1220,13 @@ def telegram_report(db, league=None, limit=200, days=None):
         r = _result(m)
         if r == 'win':
             team_stats[key]['wins'] += 1
-            team_stats[key]['profit_loss'] += (m.current_odds - 1)
+            team_stats[key]['profit_loss'] += m.stake_units * (m.current_odds - 1)
         elif r == 'draw':
             team_stats[key]['draws'] += 1
-            team_stats[key]['profit_loss'] -= 1
+            team_stats[key]['profit_loss'] -= m.stake_units
         else:
             team_stats[key]['losses'] += 1
-            team_stats[key]['profit_loss'] -= 1
+            team_stats[key]['profit_loss'] -= m.stake_units
 
     # Sort by profit/loss descending. Rankings rows require a minimum
     # sample (see MIN_MOVES_FOR_TEAM_RANKING) — teams below it still
@@ -1256,13 +1256,14 @@ def telegram_report(db, league=None, limit=200, days=None):
     # Return limited moves for the response
     limited_moves = deduped_moves[:limit]
 
-    profit = sum(m.current_odds - 1 if m.won else -1 for m in deduped_moves)
+    profit = sum(m.stake_units * (m.current_odds - 1 if m.won else -1) for m in deduped_moves)
+    total_staked = sum(m.stake_units for m in deduped_moves)
     # Use the entire filtered ledger, not the limited recent-alert table.
     daily = {}
     for move in deduped_moves:
         date = move.detected_at.date().isoformat()
         bucket = daily.setdefault(date, [0.0, 0])
-        bucket[0] += move.current_odds - 1 if move.won else -1
+        bucket[0] += move.stake_units * (move.current_odds - 1 if move.won else -1)
         bucket[1] += 1
     history = []
     running_profit, running_count = 0.0, 0
@@ -1272,9 +1273,9 @@ def telegram_report(db, league=None, limit=200, days=None):
         history.append(dict(date=date, profit_units=round(running_profit, 4), settled_alerts=running_count))
 
     return SteamResultsResponse(
-        profit_history=history,
+        profit_history=history, total_staked_units=total_staked,
         total_alerts=len(all_moves), pending_alerts=len(all_moves)-len(deduped_moves),
-        profit_units=round(profit, 4), roi_percent=round(100*profit/len(deduped_moves), 2) if deduped_moves else None,
+        profit_units=round(profit, 4), roi_percent=round(100*profit/total_staked, 2) if deduped_moves else None,
         source='telegram',
         total_moves=total_moves,
         total_wins=total_wins,
@@ -1294,7 +1295,7 @@ def telegram_report(db, league=None, limit=200, days=None):
                 team_name=m.team_name,
                 opening_odds=m.opening_odds,
                 previous_odds=m.previous_odds,
-                current_odds=m.current_odds,
+                current_odds=m.current_odds, stake_units=m.stake_units,
                 pinnacle_odds=m.pinnacle_odds, tracked_bookmaker=m.tracked_bookmaker,
                 price_basis=m.price_basis, price_captured_at=m.price_captured_at,
                 movement_percent=m.movement_percent,

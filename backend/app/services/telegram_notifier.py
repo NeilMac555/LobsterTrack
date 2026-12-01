@@ -35,6 +35,7 @@ class TelegramNotifier:
         market: str = '1x2',
         best_price: Optional[dict] = None,
         high_conviction: bool = False,
+        stake_units: float = 1.0,
     ) -> bool:
         """
         Send a Syndicate Move alert to Telegram channel.
@@ -88,6 +89,7 @@ class TelegramNotifier:
 {home_team} vs {away_team}
 → {outcome_name} ({market_label}) @ {current_odds:.2f}
 ↓ {abs(prob_change):.1f}pp implied prob in last 3h{best_line}
+Stake: {stake_units:g}u
 ⏱ Kickoff: {time_str}
 
 https://www.steamwatch.io"""

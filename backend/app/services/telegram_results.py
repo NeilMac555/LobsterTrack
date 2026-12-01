@@ -1,7 +1,7 @@
 """The sent-alert ledger is the only selection/price source for alert reporting."""
 from datetime import datetime
 from types import SimpleNamespace
-from app.models import SyndicateAlert, Match, SteamMove, AlertResult, AlertPrice
+from app.models import SyndicateAlert, Match, SteamMove, AlertResult, AlertPrice, AlertStake
 
 
 # The published alert record starts here (Neil, 2026-11-27). The alert
@@ -37,6 +37,7 @@ def alert_moves(db, since=None, league=None, until=None):
         for result in db.query(AlertResult).filter(AlertResult.match_id.in_(ids)):
             scores[result.match_id] = (result.home_score, result.away_score)
     prices = {p.alert_id: p for p in db.query(AlertPrice).filter(AlertPrice.alert_id.in_([a.id for a, _ in pairs])).all()} if pairs else {}
+    stakes = {s.alert_id: s.units for s in db.query(AlertStake).filter(AlertStake.alert_id.in_([a.id for a, _ in pairs])).all()} if pairs else {}
     output = []
     for alert, match in pairs:
         price = prices.get(alert.id)
@@ -49,6 +50,7 @@ def alert_moves(db, since=None, league=None, until=None):
         output.append(SimpleNamespace(id=alert.id, match_id=match.id, sport_key=match.sport_key,
             outcome=alert.outcome, team_name=name, opening_odds=baseline, previous_odds=baseline,
             current_odds=price.odds if price else alert.odds_at_alert,
+            stake_units=stakes.get(alert.id, 1.0),
             pinnacle_odds=alert.odds_at_alert,
             tracked_bookmaker=price.bookmaker if price else 'Pinnacle',
             price_basis=price.basis if price else 'legacy_pinnacle',

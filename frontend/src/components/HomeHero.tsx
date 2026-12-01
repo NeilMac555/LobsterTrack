@@ -61,7 +61,7 @@ export default function HomeHero({ record, recordState, mover, moversState, isSu
         <div><dt>Settled alerts</dt><dd>{record == null ? '—' : record.total_moves.toLocaleString()}</dd></div>
       </dl>
       <p className="home-hero-record-note" role="status">
-        {hasRecord ? 'Since 1 Sep 2026 · 1u stakes · Recorded alert prices, before commission'
+        {hasRecord ? 'Since 1 Sep 2026 · Recorded stakes and alert prices, before commission'
           : recordState === 'loading' ? 'Loading the published alert record…'
             : recordState === 'error' ? 'The alert record is temporarily unavailable.' : 'No settled alerts to display yet.'}
       </p>
