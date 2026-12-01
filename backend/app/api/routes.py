@@ -1117,7 +1117,7 @@ def get_syndicate_moves(
     return [SyndicateMove(match_id=m.match_id, home_team=matches[m.match_id].home_team,
         away_team=matches[m.match_id].away_team, sport_key=m.sport_key, league_name=matches[m.match_id].league_name,
         commence_time=m.match_commence_time, market='1x2', outcome=m.outcome, outcome_name=m.team_name,
-        opening_odds=m.opening_odds, current_odds=m.current_odds, movement_percent=-m.movement_percent,
+        opening_odds=m.opening_odds, current_odds=m.pinnacle_odds, movement_percent=-m.movement_percent,
         direction='down', minutes_to_kickoff=int((m.match_commence_time-now).total_seconds()/60), moved_at=m.detected_at)
         for m in moves]
 
@@ -1295,6 +1295,8 @@ def telegram_report(db, league=None, limit=200, days=None):
                 opening_odds=m.opening_odds,
                 previous_odds=m.previous_odds,
                 current_odds=m.current_odds,
+                pinnacle_odds=m.pinnacle_odds, tracked_bookmaker=m.tracked_bookmaker,
+                price_basis=m.price_basis, price_captured_at=m.price_captured_at,
                 movement_percent=m.movement_percent,
                 detected_at=m.detected_at,
                 match_commence_time=m.match_commence_time,

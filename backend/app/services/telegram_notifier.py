@@ -66,12 +66,12 @@ class TelegramNotifier:
 
         # Best-price line — only included if a strictly higher price is
         # still available somewhere else.
-        best_line = ""
+        best_line = f"\nTracked price: {current_odds:.2f} @ Pinnacle (fallback)"
         if best_price and best_price.get("price") is not None:
             try:
                 bp = float(best_price["price"])
                 book = best_price.get("bookmaker") or "?"
-                best_line = f"\n💰 Best price: {bp:.2f} @ {book}"
+                best_line = f"\n💰 Tracked price: {bp:.2f} @ {book} (before commission)"
             except (TypeError, ValueError):
                 best_line = ""
 

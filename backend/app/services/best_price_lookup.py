@@ -15,6 +15,8 @@ regions × one market). Alerts are rare, so quota is negligible.
 from __future__ import annotations
 
 import structlog
+import math
+from datetime import datetime, timezone
 from typing import Literal, Optional
 
 import httpx
@@ -44,6 +46,7 @@ _MARKET_KEYS = {
 # they don't change when the marketing name does. Pull /api/admin/list-
 # bookmakers if you ever need to add/remove a book.
 ALLOWED_BOOKMAKER_KEYS: set[str] = {
+    "betano_uk",         # Betano UK
     "betvictor",          # Bet Victor
     "betfair_ex_uk",      # Betfair Exchange (UK)
     "betfair_sb_uk",      # Betfair Sportsbook
@@ -95,6 +98,8 @@ def _matches_outcome(
         # different lines (2.5, 2.75 etc) and we should only compare like
         # for like.
         api_point = api_outcome.get("point")
+        if line is None or api_point is None:
+            return False
         if line is not None and api_point is not None:
             try:
                 if abs(float(api_point) - float(line)) > 0.01:
@@ -110,6 +115,8 @@ def _matches_outcome(
     if market == "spreads":
         # Asian Handicap — match by team AND line.
         api_point = api_outcome.get("point")
+        if line is None or api_point is None:
+            return False
         if line is not None and api_point is not None:
             try:
                 # For away_spread the API line is negative of home, so flip
@@ -178,7 +185,8 @@ async def find_best_alternative_price(
     bookmakers = event.get("bookmakers") or []
 
     api_markets_set = set(api_markets)
-    candidates: list[tuple[float, str]] = []
+    candidates: list[dict] = []
+    captured = datetime.now(timezone.utc)
     for bm in bookmakers:
         bm_key = bm.get("key")
         if bm_key not in ALLOWED_BOOKMAKER_KEYS:
@@ -192,6 +200,16 @@ async def find_best_alternative_price(
             # carry the line we care about.
             if mkt.get("key") not in api_markets_set:
                 continue
+            # Reject missing/stale timestamps: a cached quote is not a live offer.
+            updated = mkt.get("last_update") or bm.get("last_update")
+            try:
+                quote_time = datetime.fromisoformat(updated.replace("Z", "+00:00"))
+                if quote_time.tzinfo is None:
+                    continue
+                if not -60 <= (captured - quote_time).total_seconds() <= 600:
+                    continue
+            except (TypeError, ValueError, AttributeError):
+                continue
             for o in (mkt.get("outcomes") or []):
                 if not _matches_outcome(o, market, outcome, home_team, away_team, line):
                     continue
@@ -199,7 +217,11 @@ async def find_best_alternative_price(
                 if price is None:
                     continue
                 try:
-                    candidates.append((float(price), title))
+                    price = float(price)
+                    if not math.isfinite(price) or price <= 1:
+                        continue
+                    candidates.append({"price": price, "book": title, "key": bm_key,
+                                       "updated_at": quote_time.isoformat()})
                 except (TypeError, ValueError):
                     continue
 
@@ -217,8 +239,9 @@ async def find_best_alternative_price(
         return None
 
     # Sort high-to-low so [0] is the best price.
-    candidates.sort(key=lambda t: t[0], reverse=True)
-    best_price, best_book = candidates[0]
+    candidates.sort(key=lambda t: t["price"], reverse=True)
+    best = candidates[0]
+    best_price, best_book = best["price"], best["book"]
 
     # Skip if the best price isn't actually better than Pinnacle's current
     # price — telling users 'best price: 2.45 @ Pinnacle' when Pinnacle is
@@ -229,5 +252,8 @@ async def find_best_alternative_price(
     return {
         "price": best_price,
         "bookmaker": best_book,
-        "all": [{"book": bk, "price": p} for p, bk in candidates],
+        "bookmaker_key": best["key"],
+        "quote_updated_at": best["updated_at"],
+        "captured_at": captured.isoformat(),
+        "all": candidates,
     }

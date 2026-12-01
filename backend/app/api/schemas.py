@@ -93,6 +93,10 @@ class SteamMoveResponse(BaseModel):
     team_name: str
     opening_odds: float
     previous_odds: float
+    pinnacle_odds: Optional[float] = None
+    tracked_bookmaker: Optional[str] = None
+    price_basis: Optional[str] = None
+    price_captured_at: Optional[datetime] = None
     current_odds: float
     movement_percent: float
     detected_at: datetime

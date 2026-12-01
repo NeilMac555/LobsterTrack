@@ -726,7 +726,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
               <div className="w-1 h-6 sm:h-7 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 flex-shrink-0" />
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">Telegram Alerts</h2>
-                <p className="text-slate-500 text-[10px] sm:text-xs mt-0.5 font-mono uppercase tracking-[0.12em] font-semibold">Settled alerts · odds at time sent</p>
+                <p className="text-slate-500 text-[10px] sm:text-xs mt-0.5 font-mono uppercase tracking-[0.12em] font-semibold">Settled alerts · tracked odds at time sent</p>
               </div>
             </div>
             {alertRecord && alertRecord.total_moves > 0 && (
@@ -745,6 +745,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
             <p className="px-6 py-8 text-center text-slate-500 text-sm">No settled alerts yet this season</p>
           ) : (
             <>
+              <p className="px-4 py-3 text-xs text-slate-400">1u per alert, before commission. From 1 Dec 2026: best observed price from our comparison list at send time, or Pinnacle fallback. Earlier alerts retain Pinnacle prices. Quotes and exchange liquidity are not guaranteed.</p>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -772,6 +773,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
                           </td>
                           <td className="px-2 sm:px-4 py-3 text-center font-mono font-bold text-white tabular-nums">
                             {formatOdds(move.current_odds, oddsFormat)}
+                            <span className="block text-xs font-normal text-slate-400">{move.tracked_bookmaker || 'Pinnacle'}</span>
                           </td>
                           <td className="hidden sm:table-cell px-2 sm:px-4 py-3 text-center font-mono text-slate-300 tabular-nums whitespace-nowrap">
                             {move.home_score}-{move.away_score}

@@ -1018,7 +1018,7 @@ writePage('', renderPage({
 <h2>Leagues covered</h2>
 <p>Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, Europa League, Conference League and the UEFA Nations League.</p>
 <h2>Pro Telegram alerts</h2>
-<p>Steam alerts go out in real time to SteamWatch Pro members on <a href="/pro">Telegram</a>. Every alert is logged at the Pinnacle price when it fired, and the record is public on this page and on <a href="/steam-results">Steam Results</a>. Match odds are checked every 6 minutes inside 12 hours of kickoff and every 2 minutes in the final 30 minutes. <a href="/blog/what-are-steam-moves-in-football-betting">What is a steam move?</a></p><!--HOMEPAGE:MARKETS-->${sharpSideCards.homepage}${xgTablesCard}`,
+<p>Steam alerts go out in real time to SteamWatch Pro members on <a href="/pro">Telegram</a>. From 1 December 2026, alerts track the best observed comparison price when sent, with Pinnacle as fallback. Earlier alerts retain Pinnacle prices. P/L is before commission, and the record is public on this page and on <a href="/steam-results">Steam Results</a>. Match odds are checked every 6 minutes inside 12 hours of kickoff and every 2 minutes in the final 30 minutes. <a href="/blog/what-are-steam-moves-in-football-betting">What is a steam move?</a></p><!--HOMEPAGE:MARKETS-->${sharpSideCards.homepage}${xgTablesCard}`,
 }));
 
 // ---------------------------------------------------------------------------

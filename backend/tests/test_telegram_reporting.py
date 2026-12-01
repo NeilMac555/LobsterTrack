@@ -51,5 +51,36 @@ class TelegramReportingTests(unittest.TestCase):
  def test_homepage_only_sent_and_freezes_price(self):
   self.add('upcoming')
   self.db.get(Match,'upcoming').commence_time=self.now+timedelta(hours=2);self.db.commit()
-  moves=asyncio.run(get_syndicate_moves(db=self.db,limit=20))
+  moves=get_syndicate_moves(db=self.db,limit=20)
   self.assertEqual(len(moves),1);self.assertEqual(moves[0].current_odds,1.91)
+
+ def test_best_price_changes_profit_not_signal_or_history(self):
+  from app.models import AlertPrice
+  self.add('best',price=1.35);self.add('legacy',price=1.91)
+  alert=self.db.query(SyndicateAlert).filter_by(match_id='best').one()
+  self.db.add(AlertPrice(alert_id=alert.id,odds=1.45,bookmaker='Smarkets',bookmaker_key='smarkets',basis='best_observed_gross'))
+  self.db.commit()
+  report=asyncio.run(get_telegram_results(db=self.db,league=None,limit=200,days=None))
+  self.assertAlmostEqual(report.profit_units,1.36)
+  best=next(m for m in report.moves if m.match_id=='best')
+  self.assertEqual(best.current_odds,1.45);self.assertEqual(best.pinnacle_odds,1.35)
+  self.assertEqual(best.tracked_bookmaker,'Smarkets');self.assertEqual(best.movement_percent,4)
+  self.assertEqual(next(m for m in report.moves if m.match_id=='legacy').current_odds,1.91)
+  self.assertAlmostEqual(report.profit_history[-1].profit_units,1.36)
+
+ def test_send_persists_price_once(self):
+  from app.models import AlertPrice
+  from app.services.syndicate_alerter import SyndicateAlerter
+  from unittest.mock import AsyncMock, Mock
+  from types import SimpleNamespace
+  self.add('future',sent=False,score=None)
+  match=self.db.get(Match,'future'); stamp=self.now.isoformat()+'+00:00'
+  quote=dict(price=1.45,bookmaker='Smarkets',bookmaker_key='smarkets',captured_at=stamp,quote_updated_at=stamp,all=[])
+  async def send():
+   return await SyndicateAlerter()._send_alert_if_new(self.db,match,'1x2','home','H','Home',1.6,1.35,4,60)
+  with patch('app.services.best_price_lookup.find_best_alternative_price',new=AsyncMock(return_value=quote)), patch('app.services.syndicate_alerter.telegram_notifier.send_syndicate_alert',new=AsyncMock(return_value=True)), patch.dict('sys.modules', {'app.services.tweet_generator': SimpleNamespace(post_late_steam_tweet=Mock())}):
+   self.assertTrue(asyncio.run(send())); self.db.commit()
+   self.assertFalse(asyncio.run(send()))
+  self.assertEqual(self.db.query(AlertPrice).count(),1)
+  self.assertEqual(self.db.query(AlertPrice).one().odds,1.45)
+  self.assertEqual(self.db.query(SyndicateAlert).one().odds_at_alert,1.35)

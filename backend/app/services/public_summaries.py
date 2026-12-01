@@ -75,7 +75,7 @@ def steam_summary(db):
     alerts = telegram_report(db, limit=0)
     latest = moves['latest_settled_kickoff']
     return table('Season P/L across all competitions',
-                 f'From {start:%d %b %Y}, one unit per settled bet. Qualifying team moves use the largest recorded move in the final two hours, by fixture date. Delivered Telegram alerts are counted from {alert_record_start(start):%d %b %Y}, when the current alert model took effect, at the odds and date sent. The two samples can overlap.',
+                 f'From {start:%d %b %Y}, one unit per settled bet. Qualifying team moves use the largest recorded move in the final two hours, by fixture date. Delivered Telegram alerts are counted from {alert_record_start(start):%d %b %Y}, when the current alert model took effect, at the recorded odds and date sent. From 1 Dec 2026 alerts use the best observed comparison price or Pinnacle fallback; earlier alerts retain Pinnacle prices. Alert P/L is before commission. The two samples can overlap.',
                  PROFIT_COLUMNS, [
                      profit_row('Qualifying steam moves', moves['total_moves'], moves['total_wins'], moves['profit_units'],
                                 moves['roi_percent'], latest.date().isoformat() if latest else None),

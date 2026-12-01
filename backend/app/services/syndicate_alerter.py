@@ -454,6 +454,22 @@ class SyndicateAlerter:
                 odds_at_alert=current_odds
             )
             db.add(alert)
+            db.flush()
+            from app.models import AlertPrice
+            from datetime import timezone
+            def utc_naive(value):
+                return datetime.fromisoformat(value).astimezone(timezone.utc).replace(tzinfo=None)
+            best = best_price_info
+            db.add(AlertPrice(
+                alert_id=alert.id,
+                odds=best["price"] if best else current_odds,
+                bookmaker=best["bookmaker"] if best else "Pinnacle",
+                bookmaker_key=best["bookmaker_key"] if best else "pinnacle",
+                captured_at=utc_naive(best["captured_at"]) if best else datetime.utcnow(),
+                quote_updated_at=utc_naive(best["quote_updated_at"]) if best else None,
+                basis="best_observed_gross" if best else "pinnacle_fallback",
+                candidates=best["all"] if best else [],
+            ))
 
             logger.info(
                 "Syndicate alert sent",

@@ -169,6 +169,10 @@ export interface MatchSpreads {
 }
 
 export interface SteamMoveRecord {
+  pinnacle_odds?: number;
+  tracked_bookmaker?: string;
+  price_basis?: string;
+  price_captured_at?: string;
   id: number;
   match_id: string;
   sport_key: string;

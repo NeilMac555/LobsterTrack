@@ -1,7 +1,7 @@
 """The sent-alert ledger is the only selection/price source for alert reporting."""
 from datetime import datetime
 from types import SimpleNamespace
-from app.models import SyndicateAlert, Match, SteamMove, AlertResult
+from app.models import SyndicateAlert, Match, SteamMove, AlertResult, AlertPrice
 
 
 # The published alert record starts here (Neil, 2026-11-27). The alert
@@ -36,8 +36,10 @@ def alert_moves(db, since=None, league=None, until=None):
             scores[result.match_id] = (result.home_score, result.away_score)
         for result in db.query(AlertResult).filter(AlertResult.match_id.in_(ids)):
             scores[result.match_id] = (result.home_score, result.away_score)
+    prices = {p.alert_id: p for p in db.query(AlertPrice).filter(AlertPrice.alert_id.in_([a.id for a, _ in pairs])).all()} if pairs else {}
     output = []
     for alert, match in pairs:
+        price = prices.get(alert.id)
         score = scores.get(match.id)
         h, a = score if score else (None, None)
         won = None if score is None else (h > a if alert.outcome == 'home' else a > h if alert.outcome == 'away' else h == a)
@@ -46,7 +48,12 @@ def alert_moves(db, since=None, league=None, until=None):
         name = match.home_team if alert.outcome == 'home' else match.away_team if alert.outcome == 'away' else f'Draw: {match.home_team} v {match.away_team}'
         output.append(SimpleNamespace(id=alert.id, match_id=match.id, sport_key=match.sport_key,
             outcome=alert.outcome, team_name=name, opening_odds=baseline, previous_odds=baseline,
-            current_odds=alert.odds_at_alert, movement_percent=alert.movement_percent,
+            current_odds=price.odds if price else alert.odds_at_alert,
+            pinnacle_odds=alert.odds_at_alert,
+            tracked_bookmaker=price.bookmaker if price else 'Pinnacle',
+            price_basis=price.basis if price else 'legacy_pinnacle',
+            price_captured_at=price.captured_at if price else alert.alerted_at,
+            movement_percent=alert.movement_percent,
             detected_at=alert.alerted_at, match_commence_time=match.commence_time,
             minutes_before_kickoff=int((match.commence_time-alert.alerted_at).total_seconds()/60),
             result_updated=score is not None, won=won, home_score=h, away_score=a))
