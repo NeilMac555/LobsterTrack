@@ -15,6 +15,7 @@ import MarketTrendStrip from '../components/MarketTrendStrip';
 import SpreadsSection from '../components/SpreadsSection';
 import TimeFrameFilter, { type TimeFrame } from '../components/TimeFrameFilter';
 import LeagueLogo from '../components/LeagueLogo';
+import PinnacleSource from '../components/PinnacleSource';
 import Sparkline from '../components/Sparkline';
 import { countryFlagImgUrl } from '../utils/countryFlags';
 import Bet105Button from '../components/Bet105Button';
@@ -239,6 +240,7 @@ export default function MatchDetailPage() {
             </span>
             {matchDate.getTime() > Date.now() ? 'Market Open' : 'Market Closed'}
           </span>
+          {match.current_odds_bookmaker === 'pinnacle' && <PinnacleSource />}
           {isBetfairSourced && (
             <span
               className="inline-flex items-center px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-[10px] font-mono uppercase tracking-[0.12em] text-amber-400"

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, Suspense } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { VISIBLE_LEAGUES, leaguePath, leagueKeyFromSlug } from '../types';
 import LeagueLogo from './LeagueLogo';
+import PinnacleSource from './PinnacleSource';
 import { useAuth } from '../contexts/AuthContext';
 import { useTimePreference } from '../contexts/TimePreferenceContext';
 import { useOddsFormat } from '../contexts/OddsFormatContext';
@@ -257,13 +258,7 @@ export default function Layout() {
 
             {/* Right side: Time toggle + Live pill + Account / Sign In / Upgrade */}
             <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
-              {!isProDemoPage && <span className="hidden xl:inline-flex items-center gap-1.5 px-2 py-1 rounded-full border border-slate-700/60 text-[10px] font-mono uppercase tracking-[0.12em] text-slate-400 whitespace-nowrap">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                </span>
-                Live · Pinnacle
-              </span>}
+              {!isProDemoPage && !location.pathname.startsWith('/match/') && <span className="hidden xl:inline-flex"><PinnacleSource label="Primary odds feed" /></span>}
 
               {/* Explain membership benefits before checkout. */}
               {!isSubscribed && (
