@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from xml.sax.saxutils import escape
 
-from sqlalchemy import func
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
 from app.models import Match, OddsSnapshot
@@ -134,20 +134,30 @@ def _match_entries(db: Session) -> list[tuple[str, str]]:
     # Only matches with enough pre-kickoff price history to be indexable
     # (match_summary.INDEX_MIN_SNAPSHOTS); thinner ones are served noindex.
     from app.services.match_summary import INDEX_MIN_SNAPSHOTS
-    from app.services.odds_quality import preferred_snapshot_sql
-    latest = (
-        db.query(OddsSnapshot.match_id, func.max(OddsSnapshot.fetched_at).label("last"))
+    from app.services.odds_quality import valid_snapshot_sql
+    before = OddsSnapshot.fetched_at < Match.commence_time
+    pinnacle = OddsSnapshot.bookmaker == 'pinnacle'
+    # Apply the same preference as the match page, but aggregate once per
+    # fixture instead of a correlated Pinnacle-exists lookup for every tick.
+    counts = (
+        db.query(OddsSnapshot.match_id,
+                 func.max(case((pinnacle, 1), else_=0)).label('has_pinnacle'),
+                 func.sum(case((before & pinnacle, 1), else_=0)).label('pin_count'),
+                 func.sum(case((before, 1), else_=0)).label('all_count'),
+                 func.max(case((before & pinnacle, OddsSnapshot.fetched_at))).label('pin_last'),
+                 func.max(case((before, OddsSnapshot.fetched_at))).label('all_last'))
         .join(Match, Match.id == OddsSnapshot.match_id)
-        .filter(OddsSnapshot.fetched_at < Match.commence_time,
-                preferred_snapshot_sql(OddsSnapshot))
+        .filter(Match.commence_time >= _season_start(now),
+                OddsSnapshot.in_play.is_(False), valid_snapshot_sql(OddsSnapshot))
         .group_by(OddsSnapshot.match_id)
-        .having(func.count(OddsSnapshot.id) >= INDEX_MIN_SNAPSHOTS)
         .subquery()
     )
+    preferred_count = case((counts.c.has_pinnacle == 1, counts.c.pin_count), else_=counts.c.all_count)
+    last = case((counts.c.has_pinnacle == 1, counts.c.pin_last), else_=counts.c.all_last)
     rows = (
-        db.query(Match.id, latest.c.last)
-        .join(latest, latest.c.match_id == Match.id)
-        .filter((Match.commence_time >= _season_start(now)) | (Match.commence_time > now))
+        db.query(Match.id, last)
+        .join(counts, counts.c.match_id == Match.id)
+        .filter(preferred_count >= INDEX_MIN_SNAPSHOTS)
         .order_by(Match.commence_time.desc())
         .all()
     )
