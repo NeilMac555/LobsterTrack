@@ -30,7 +30,7 @@ CACHE_TTL_SECONDS = 300
 LIMIT = 50
 
 TITLE = "Dropping Odds Today: Football Odds Tracker | SteamWatch"
-DESCRIPTION = "Football fixtures whose Pinnacle odds dropped most in the last 48 hours: opening price, current price and implied-probability change, every 15 minutes."
+DESCRIPTION = "Track dropping football odds at Pinnacle. Compare 48-hour price moves, implied-probability changes and full match charts across European leagues."
 
 _cache: tuple[float, str] | None = None
 
@@ -97,15 +97,15 @@ def intro_html(record: str) -> str:
     the same text for the client-rendered view. `record` is the live Steam
     Results sentence."""
     return (
-        "<p class=\"pr-lead\">Dropping odds are prices that have shortened since they opened. The table below lists the "
+        "<p class=\"pr-lead\">Dropping odds are prices that have shortened since they opened. The table lists the "
         "upcoming fixtures whose Pinnacle price has dropped most over the last 48 hours, with the opening price, the "
         "current price and the change in implied probability.</p>"
         "<h2>How SteamWatch measures a drop</h2>"
-        "<p>SteamWatch records Pinnacle's 1X2, Asian handicap and totals prices every 15 minutes, and more often close to "
+        "<p>SteamWatch records Pinnacle's 1X2, Asian handicap and totals prices, with more frequent collection near "
         "kickoff. For each upcoming match it compares the current price with the price 48 hours earlier, or with the "
         "opening price for matches listed more recently, and shows the selection that shortened most across the 1X2 and "
         "totals markets. The change is given in implied-probability points: 100 divided by the price, now minus then. "
-        "A move from 2.00 to 1.80 is a drop of 5.6 points.</p>"
+        "A move from 2.00 to 1.80 raises implied probability from 50% to 55.6%: +5.6 percentage points, a 10% fall in decimal odds.</p>"
         "<h2>Steamers and drifters</h2>"
         "<p>SteamWatch logs a drop of 3 percentage points or more before kickoff as a steamer and follows it to the result on "
         "<a href=\"/steam-results\">Steam Results</a>. "
@@ -180,13 +180,14 @@ def _render(db: Session) -> str:
     body = (
         "<h1>Dropping Odds Today</h1>"
         f"<p class=\"pr-meta\">{len(movers)} fixtures with a shortening price · rebuilt {stamp} · Pinnacle prices via The Odds API</p>"
-        f"{intro_html(steam_record_sentence(db))}"
-        f"{_sharp_side_callout()}"
         "<h2>Biggest drops in the last 48 hours</h2>"
         f"{_table(movers)}"
         "<p class=\"pr-meta\">From is the opening price, or the price 48 hours ago for matches listed earlier than that.</p>"
         "<p class=\"pr-meta\">Implied change is in percentage points, largest first; positive means the price shortened. Each match links to its full "
         "open-to-kickoff price history.</p>"
+        '<p>A shortening price shows market movement; it does not identify who bet or prove a profitable edge. Compare like-for-like lines and check the current available price.</p>'
+        f"{intro_html(steam_record_sentence(db))}"
+        f"{_sharp_side_callout()}"
         f"<h2>Dropping odds by competition</h2><p>{league_nav_html(db)}</p>"
         "<h2>More on SteamWatch</h2>"
         "<ul><li><a href=\"/\">Live odds and biggest movers by league</a></li>"

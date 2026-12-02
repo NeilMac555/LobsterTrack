@@ -1,4 +1,5 @@
 import { SharpSideSoccerContextLink } from '../components/SharpSideSoccer';
+import { ClosingLinesGuide } from '../components/ResearchPageGuide';
 import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -71,16 +72,20 @@ export default function ClosingLinesPage() {
     let alive = true;
     setLoading(true);
     setError(null);
-    getClosingLinesGrouped({ league: league || undefined, limit: FETCH_LIMIT })
+    const refresh = () => getClosingLinesGrouped({ league: league || undefined, limit: FETCH_LIMIT })
       .then((res) => {
         if (!alive) return;
         setMatches(res.matches);
         setTotal(res.total);
+        setError(null);
       })
       .catch(() => alive && setError('Failed to load closing lines.'))
       .finally(() => alive && setLoading(false));
+    refresh();
+    const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 300_000);
     return () => {
       alive = false;
+      window.clearInterval(timer);
     };
   }, [league]);
 
@@ -111,8 +116,8 @@ export default function ClosingLinesPage() {
     <div>
       <Helmet>
         <title>Pinnacle Closing Odds History for Football | SteamWatch</title>
-        <meta name="description" content="Pinnacle 1X2, Asian Handicap and Totals closing lines for every tracked European football match, grouped by matchweek." />
-        <meta property="og:title" content="Closing Lines | SteamWatch" />
+        <meta name="description" content="Compare Pinnacle opening and closing odds for football: 1X2, Asian handicaps and totals. Browse by league and matchweek, then view the price history." />
+        <meta property="og:title" content="Pinnacle Closing Odds History for Football | SteamWatch" />
         <meta property="og:url" content="https://www.steamwatch.io/closing-lines" />
         <link rel="canonical" href="https://www.steamwatch.io/closing-lines" />
       </Helmet>
@@ -139,6 +144,7 @@ export default function ClosingLinesPage() {
         </div>
       </div>
 
+      <ClosingLinesGuide />
       {!league && <PublicSummary page="closing-lines" />}
       <SharpSideSoccerContextLink placement="closing-lines" />
       {/* Free for everyone since 2026-08-23 (Neil: "closing lines doesn't

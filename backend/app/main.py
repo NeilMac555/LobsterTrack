@@ -432,7 +432,9 @@ if os.path.exists(static_dir):
                 html, status = render_match_page(db, _mid)
             finally:
                 db.close()
-            return HTMLResponse(html, status_code=status)
+            headers = ({"Link": f'<https://www.steamwatch.io/match/{_mid}>; rel="canonical"'}
+                       if status == 200 else {})
+            return HTMLResponse(html, status_code=status, headers=headers)
 
         manifest = _routes_manifest()
         if path in manifest.get("internal", []) or path in manifest.get("redirects", []):

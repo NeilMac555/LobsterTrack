@@ -12,7 +12,7 @@ import type { BiggestMover } from '../types';
 
 const TITLE = 'Dropping Odds Today: Football Odds Tracker | SteamWatch';
 const DESCRIPTION =
-  'Football fixtures whose Pinnacle odds dropped most in the last 48 hours: opening price, current price and implied-probability change, every 15 minutes.';
+  'Track dropping football odds at Pinnacle. Compare 48-hour price moves, implied-probability changes and full match charts across European leagues.';
 
 const MARKET_LABEL: Record<string, string> = { '1x2': '1X2', totals: 'Totals', spreads: 'Asian handicap' };
 
@@ -61,39 +61,48 @@ function DroppingOdds({ league }: { league?: string }) {
   const [missing, setMissing] = useState(false);
   const [movers, setMovers] = useState<BiggestMover[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [checkedAt, setCheckedAt] = useState<Date | null>(null);
   const [record, setRecord] = useState<string>("The season's record of every logged steam move is on Steam Results.");
 
   useEffect(() => {
     let cancelled = false;
+    let sportKey: string | undefined;
+    let ready = !league;
+    let refreshing = false;
+    const refresh = async () => {
+      if (!ready || refreshing) return;
+      refreshing = true;
+      try {
+        const rows = await getBiggestMovers(50, sportKey);
+        if (cancelled) return;
+        setMovers([...rows].sort((a, b) => (impliedChange(b.opening_odds, b.current_odds) ?? 0) - (impliedChange(a.opening_odds, a.current_odds) ?? 0)));
+        setCheckedAt(new Date());
+        setError(null);
+      } catch {
+        if (!cancelled) setError('Could not refresh prices. Any rows shown are from the last successful check.');
+      } finally { refreshing = false; }
+    };
     if (league) {
       fetch(`/api/fixtures/dropping-odds/${encodeURIComponent(league)}`)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error('missing'))))
         .then((c: LeagueContent) => {
           if (cancelled) return;
           setContent(c);
-          return getBiggestMovers(50, c.sport_key).then((rows) => {
-            if (cancelled) return;
-            setMovers([...rows].sort((a, b) => (impliedChange(b.opening_odds, b.current_odds) ?? 0) - (impliedChange(a.opening_odds, a.current_odds) ?? 0)));
-          });
+          sportKey = c.sport_key;
+          ready = true;
+          refresh();
         })
         .catch(() => { if (!cancelled) setMissing(true); });
-      return () => { cancelled = true; };
-    }
-    getBiggestMovers(50)
-      .then((rows) => {
-        if (cancelled) return;
-        // Largest implied-probability drop first, matching the server-rendered table.
-        setMovers([...rows].sort((a, b) => (impliedChange(b.opening_odds, b.current_odds) ?? 0) - (impliedChange(a.opening_odds, a.current_odds) ?? 0)));
-      })
-      .catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load'); });
-    getSteamResults({ limit: 1 })
-      .then((r) => {
+    } else {
+      refresh();
+      getSteamResults({ limit: 1 }).then((r) => {
         if (cancelled || !r.total_moves) return;
         const roi = r.roi_percent ?? 0;
         setRecord(`So far in ${r.season_label ?? 'this season'} SteamWatch has recorded ${r.total_moves} settled team steam moves: ${(r.win_rate ?? 0).toFixed(1)}% won. Flat 1u at each selection's largest recorded qualifying move price returned ${roi > 0 ? '+' : ''}${roi.toFixed(1)}%. This is a descriptive movement record, not Telegram alert performance.`);
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
+      }).catch(() => {});
+    }
+    const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 300_000);
+    return () => { cancelled = true; window.clearInterval(timer); };
   }, [league]);
 
   const leagueLinks = (content?.leagues.map((l) => [l.slug, l.name] as [string, string]) ?? LEAGUES_FALLBACK).filter(([s]) => s !== league);
@@ -186,7 +195,7 @@ function DroppingOdds({ league }: { league?: string }) {
         </Helmet>
         <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-2">{content.h1}</h1>
         <p className="text-xs text-slate-500 font-mono mb-4">
-          {movers ? `${movers.length} fixtures with a shortening price` : 'Loading'} · Pinnacle prices via The Odds API
+          {movers ? `${movers.length} fixtures with a shortening price` : error ? 'Prices unavailable' : 'Loading'} · Pinnacle prices via The Odds API
         </p>
         <p className="max-w-[72ch] text-slate-200 text-[15px] leading-relaxed" dangerouslySetInnerHTML={{ __html: lead.html }} />
         <h2 className="text-lg font-bold text-white mt-8 mb-3">Biggest {content.name} drops in the last 48 hours</h2>
@@ -220,22 +229,34 @@ function DroppingOdds({ league }: { league?: string }) {
 
       <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-2">Dropping Odds Today</h1>
       <p className="text-xs text-slate-500 font-mono mb-4">
-        {movers ? `${movers.length} fixtures with a shortening price` : 'Loading'} · Pinnacle prices via The Odds API
+        {movers ? `${movers.length} fixtures with a shortening price` : error ? 'Prices unavailable' : 'Loading'} · Pinnacle prices via The Odds API
       </p>
 
+      <p className="text-sm text-slate-300 max-w-[72ch] mb-4">Track football prices shortening at Pinnacle. Compare the latest quote with its 48-hour reference, then open a match to see when the move happened.</p>
+      <p className="text-xs text-slate-400 mb-3">Refreshes every five minutes while this page is visible.{checkedAt && ` Last checked ${checkedAt.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' })} UTC.`} This is the page check time, not the age of every quote.</p>
+      <h2 className="text-lg font-bold text-white mt-8 mb-3">Biggest drops in the last 48 hours</h2>
+      {table}
+      <p className="text-xs text-slate-500 mt-3 max-w-[72ch]">
+        From is the opening price, or the price 48 hours ago for matches listed earlier than that.
+      </p>
+      <p className="text-xs text-slate-500 mt-1 max-w-[72ch]">
+        Implied change is in percentage points, largest first; positive means the price shortened. Each match links to its full open-to-kickoff price history.
+      </p>
+
+      <p className="text-sm text-slate-300 max-w-[72ch] mt-4 mb-6">A shortening price shows market movement; it does not identify who bet or prove a profitable edge. Compare like-for-like lines and check the current available price.</p>
       <div className="prose-sw max-w-[72ch] text-slate-300 text-[15px] leading-relaxed space-y-3">
         <p className="text-slate-200">
-          Dropping odds are prices that have shortened since they opened. The table below lists the upcoming fixtures whose
+          Dropping odds are prices that have shortened since they opened. The table lists the upcoming fixtures whose
           Pinnacle price has dropped most over the last 48 hours, with the opening price, the current price and the change in
           implied probability.
         </p>
         <h2 className="text-lg font-bold text-white pt-3">How SteamWatch measures a drop</h2>
         <p>
-          SteamWatch records Pinnacle's 1X2, Asian handicap and totals prices every 15 minutes, and more often close to
+          SteamWatch records Pinnacle's 1X2, Asian handicap and totals prices, with more frequent collection near
           kickoff. For each upcoming match it compares the current price with the price 48 hours earlier, or with the opening
           price for matches listed more recently, and shows the selection that shortened most across the 1X2 and totals
           markets. The change is given in implied-probability points: 100 divided by the price, now minus then. A move from
-          2.00 to 1.80 is a drop of 5.6 points.
+          2.00 to 1.80 raises implied probability from 50% to 55.6%: +5.6 percentage points, a 10% fall in decimal odds.
         </p>
         <h2 className="text-lg font-bold text-white pt-3">Steamers and drifters</h2>
         <p>
@@ -253,14 +274,6 @@ function DroppingOdds({ league }: { league?: string }) {
 
       <SharpSideSoccerContextLink placement="dropping-odds" />
 
-      <h2 className="text-lg font-bold text-white mt-8 mb-3">Biggest drops in the last 48 hours</h2>
-      {table}
-      <p className="text-xs text-slate-500 mt-3 max-w-[72ch]">
-        From is the opening price, or the price 48 hours ago for matches listed earlier than that.
-      </p>
-      <p className="text-xs text-slate-500 mt-1 max-w-[72ch]">
-        Implied change is in percentage points, largest first; positive means the price shortened. Each match links to its full open-to-kickoff price history.
-      </p>
 
       {byCompetition}
 

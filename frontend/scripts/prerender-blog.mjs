@@ -305,6 +305,8 @@ const renderer = await createServer({ configFile: false, root: resolve(__dirname
   esbuild: { jsx: 'automatic' }, optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' });
 let workedExample;
+let closingLinesGuide;
+let predictorGuide;
 let xgTablesCard;
 let xgTablesTeamLink;
 const sharpSideCards = {};
@@ -312,6 +314,9 @@ const sharpSideLinks = {};
 try {
   const { default: Example } = await renderer.ssrLoadModule('/src/components/WorkedPredictorExample.tsx');
   workedExample = renderToStaticMarkup(createElement(Example));
+  const guides = await renderer.ssrLoadModule('/src/components/ResearchPageGuide.tsx');
+  closingLinesGuide = renderToStaticMarkup(createElement(guides.ClosingLinesGuide));
+  predictorGuide = renderToStaticMarkup(createElement(guides.PredictorGuide));
   const { XGTablesCard, XGTablesContextLink } = await renderer.ssrLoadModule('/src/components/XGTables.tsx');
   xgTablesCard = renderToStaticMarkup(createElement(XGTablesCard));
   xgTablesTeamLink = renderToStaticMarkup(createElement(XGTablesContextLink, { placement: 'contextual-team-pnl' }));
@@ -435,7 +440,7 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
     path: 'closing-lines',
     title: 'Pinnacle Closing Odds History for Football | SteamWatch',
     description:
-      'Pinnacle closing 1X2, Asian handicap and totals prices for every finished match, by league and matchweek, with the opening price beside each close.',
+      'Compare Pinnacle opening and closing odds for football: 1X2, Asian handicaps and totals. Browse by league and matchweek, then view the price history.',
     ogType: 'website',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -448,11 +453,12 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
       creator: { '@type': 'Organization', name: 'SteamWatch', url: DOMAIN },
     },
     noscriptHtml: `<h1>Pinnacle Closing Odds History</h1>
+${closingLinesGuide}
 <div data-public-summary="closing-lines"><!--live-public-summary--></div>
 ${sharpSideLinks['closing-lines']}
 <p class="pr-lead">An archive of Pinnacle closing prices. For every finished match SteamWatch tracks it lists the last price recorded before kickoff on the 1X2 market, the Asian handicap (line and both prices) and the totals market (line, over and under), grouped by league and matchweek. The opening price sits beside each close, so the movement is visible in one row.</p>
 <h2>Where the data comes from</h2>
-<p>Prices are Pinnacle's, taken from The Odds API. SteamWatch requests each tracked competition every 15 minutes from the moment a match is listed, every 10 minutes inside two hours of kickoff and every two minutes in the last half hour, and stores every snapshot. The closing line is the final snapshot captured before the recorded kickoff time. The capture time and the number of minutes before kickoff are stored with it. Nothing is back-filled from other bookmakers.</p>
+<p>Prices are Pinnacle's, taken from The Odds API. Collection becomes more frequent near kickoff. The closing line is the final snapshot captured before the recorded kickoff time. The capture time and the number of minutes before kickoff are stored with it. Nothing is back-filled from other bookmakers.</p>
 <h2>How to read the numbers</h2>
 <p>All prices are decimal. The implied probability of a price is 100 divided by the price. The three 1X2 implied probabilities sum to a little over 100%, and the excess is Pinnacle's margin, typically two to three points on these leagues. Open-to-close movement is best read in implied-probability points rather than raw odds: 1.50 to 1.40 adds 4.76 percentage points, while 5.00 to 4.00 adds 5.00 points. The <a href="/blog/how-to-read-closing-lines-in-football-betting">guide to reading closing lines</a> covers this in more detail, and <a href="/blog/what-is-closing-line-value-in-football-betting">closing line value</a> explains why the close is the benchmark most bettors measure against.</p>
 <h2>Current coverage</h2>
@@ -475,8 +481,8 @@ ${sharpSideLinks['closing-lines']}
       operatingSystem: 'Web',
     },
     noscriptHtml: `<h1>Dixon-Coles Football Model &amp; Calculator</h1>
-<p class="pr-lead">The Match Predictor turns two teams' expected-goals form into match probabilities using a Dixon-Coles model, a Poisson goals model corrected for its under-prediction of low-scoring draws. It returns probabilities and fair decimal odds for the 1X2 market, the most likely correct scores and the over and under lines.</p>
-<h2>What goes in</h2>
+${predictorGuide}
+<h2 id="model-inputs">What goes in</h2>
 <p>Use each team's last 20 completed league matches, home and away combined. Continue into the previous season if needed. Enter xG for and against per match, goals conceded per match and games sampled. Use the same sample for penalties, set pieces and shots. The optional recent-form adjustment uses the last six league matches.</p>
 ${workedExample}
 ${sharpSideLinks.predictor}

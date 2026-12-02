@@ -374,6 +374,10 @@ def _render(db: Session, match: Match) -> str:
         f"<meta name=\"twitter:description\" content=\"{_esc(description)}\" data-prerender=\"1\" />",
         f"<script type=\"application/ld+json\">{json.dumps(json_ld)}</script>",
         f"<script type=\"application/ld+json\">{json.dumps(crumbs)}</script>",
+        # Keep the fixture's identity and analysis available during React's
+        # first render, even when the detail API is slow or unavailable.
+        '<script id="match-page-summary" type="application/json">'
+        + json.dumps(summary).replace('<', '\\u003c') + '</script>',
     ]
     head = "\n    ".join(p for p in head_parts if p)
     return _shell().replace("<!--PRERENDER:HEAD-->", head, 1).replace("<!--PRERENDER:CONTENT-->", body, 1)

@@ -1,4 +1,5 @@
 import { SharpSideSoccerContextLink } from '../components/SharpSideSoccer';
+import { PredictorGuide } from '../components/ResearchPageGuide';
 import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
@@ -441,6 +442,7 @@ export default function MatchPredictorPage() {
         </div>
       </div>
 
+      <PredictorGuide />
       <Suspense fallback={null}><WorkedPredictorExample /></Suspense>
       {!result && <SharpSideSoccerContextLink placement="predictor" />}
       <div className="flex gap-6">
@@ -466,7 +468,7 @@ export default function MatchPredictorPage() {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0">
+      <div id="model-inputs" className="flex-1 min-w-0 scroll-mt-32" tabIndex={-1}>
 
       {/* League Selector + Reset */}
       <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6">

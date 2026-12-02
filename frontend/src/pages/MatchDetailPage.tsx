@@ -94,10 +94,22 @@ function LineHistoryStrip({ segments, formatLine }: LineHistoryStripProps) {
   );
 }
 
+function initialSummary(matchId?: string): MatchSummaryData | null {
+  try {
+    const data = JSON.parse(document.getElementById('match-page-summary')?.textContent || 'null');
+    return data?.match_id === matchId ? data : null;
+  } catch { return null; }
+}
+
 export default function MatchDetailPage() {
+  const { matchId } = useParams<{ matchId: string }>();
+  // Never reuse another fixture's state while client-side navigation loads.
+  return <MatchDetailContent key={matchId} matchId={matchId} />;
+}
+
+function MatchDetailContent({ matchId }: { matchId?: string }) {
   const { mode: timeMode } = useTimePreference();
   const { format: oddsFormat } = useOddsFormat();
-  const { matchId } = useParams<{ matchId: string }>();
   const [match, setMatch] = useState<MatchDetail | null>(null);
   const [totals, setTotals] = useState<MatchTotals | null>(null);
   const [spreads, setSpreads] = useState<MatchSpreads | null>(null);
@@ -107,23 +119,24 @@ export default function MatchDetailPage() {
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('all');
   // Title, description, result, alerts and price timeline: the same copy
   // the server-rendered page carries (backend services/match_summary.py).
-  const [summary, setSummary] = useState<MatchSummaryData | null>(null);
+  const [summary, setSummary] = useState<MatchSummaryData | null>(() => initialSummary(matchId));
 
   useEffect(() => {
     if (!matchId) return;
     let cancelled = false;
-    setSummary(null);
     getMatchSummary(matchId).then((d) => { if (!cancelled) setSummary(d); }).catch(() => {});
     return () => { cancelled = true; };
   }, [matchId]);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchMatch() {
       if (!matchId) return;
       setLoading(true);
       setError(null);
       try {
         const data = await getMatchDetail(matchId);
+        if (cancelled) return;
         setMatch(data);
 
         // Fetch totals and spreads in parallel
@@ -131,6 +144,7 @@ export default function MatchDetailPage() {
           getMatchTotals(matchId),
           getMatchSpreads(matchId)
         ]);
+        if (cancelled) return;
 
         if (totalsResult.status === 'fulfilled' && totalsResult.value.totals_history.length > 0) {
           setTotals(totalsResult.value);
@@ -140,29 +154,38 @@ export default function MatchDetailPage() {
           setSpreads(spreadsResult.value);
         }
       } catch (err) {
+        if (cancelled) return;
         setError('Failed to load match details');
         console.error(err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     fetchMatch();
+    return () => { cancelled = true; };
   }, [matchId]);
 
   const holdingHelmet = (
     <Helmet>
-      <meta name="description" content="How the 1X2, Asian handicap and totals prices moved from open to kickoff." />
+      <title>{summary?.title ?? 'Match odds movement | SteamWatch'}</title>
+      <meta name="description" content={summary?.description ?? 'How the 1X2, Asian handicap and totals prices moved from open to kickoff.'} />
       <link rel="canonical" href={`https://www.steamwatch.io/match/${matchId}`} />
+      {summary && !summary.indexable && <meta name="robots" content="noindex, follow" />}
     </Helmet>
   );
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
+      <div>
         {holdingHelmet}
-        <div className="flex items-center gap-3">
+        {summary && <>
+          <h1 className="text-2xl sm:text-3xl font-bold mb-3">{summary.title.replace(/ \| SteamWatch$/, '')}</h1>
+          <p className="text-slate-300 max-w-[72ch]">{summary.description}</p>
+          <MatchSummary data={summary} />
+        </>}
+        <div className="flex items-center gap-3 py-8" role="status">
           <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-slate-400">Loading match...</span>
+          <span className="text-slate-400">Loading interactive price charts…</span>
         </div>
       </div>
     );
@@ -172,6 +195,10 @@ export default function MatchDetailPage() {
     return (
       <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 sm:p-8 text-center">
         {holdingHelmet}
+        {summary && <>
+          <h1 className="text-2xl font-bold mb-3">{summary.title.replace(/ \| SteamWatch$/, '')}</h1>
+          <MatchSummary data={summary} />
+        </>}
         <p className="text-red-400 text-base sm:text-lg">{error || 'Match not found'}</p>
         <Link to="/" className="text-blue-400 hover:text-blue-300 mt-4 inline-block font-medium">
           ← Back to matches
@@ -253,29 +280,30 @@ export default function MatchDetailPage() {
 
         {/* Teams + Kickoff */}
         <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-700/50 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/40 flex-shrink-0"></div>
+          <h1 className="flex flex-wrap items-center gap-3 sm:gap-4 min-w-0">
+            <span className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/40 flex-shrink-0"></span>
               {(() => {
                 const flag = countryFlagImgUrl(match.home_team, 40);
                 return flag && (
                   <img src={flag} alt="" className="h-6 sm:h-7 w-auto rounded-sm flex-shrink-0" />
                 );
               })()}
-              <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight truncate">{match.home_team}</h1>
-            </div>
+              <span className="text-lg sm:text-2xl font-bold text-white tracking-tight truncate">{match.home_team}</span>
+            </span>
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 flex-shrink-0">vs</span>
-            <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex items-center gap-2.5 min-w-0">
               {(() => {
                 const flag = countryFlagImgUrl(match.away_team, 40);
                 return flag && (
                   <img src={flag} alt="" className="h-6 sm:h-7 w-auto rounded-sm flex-shrink-0" />
                 );
               })()}
-              <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight truncate">{match.away_team}</h1>
-              <div className="w-2 h-2 rounded-full bg-red-500 shadow-lg shadow-red-500/40 flex-shrink-0"></div>
-            </div>
-          </div>
+              <span className="text-lg sm:text-2xl font-bold text-white tracking-tight truncate">{match.away_team}</span>
+              <span className="w-2 h-2 rounded-full bg-red-500 shadow-lg shadow-red-500/40 flex-shrink-0"></span>
+            </span>
+            <span className="sr-only"> odds movement</span>
+          </h1>
 
           <div className="text-right flex-shrink-0">
             <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-slate-500 font-semibold">Kickoff</div>
