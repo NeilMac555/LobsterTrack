@@ -1,6 +1,6 @@
 # SteamWatch
 
-> SteamWatch (steamwatch.io) tracks the biggest odds moves in football (soccer) betting markets and shows what happened next. It records Pinnacle odds for 1X2, Asian Handicap and Totals markets roughly every 15 minutes across Europe's major leagues, detects significant pre-kickoff price moves ("steam"), sends free real-time Telegram alerts, and keeps a public historical record of how those moves performed.
+> SteamWatch (steamwatch.io) tracks the biggest odds moves in football (soccer) betting markets and shows what happened next. It records Pinnacle odds for 1X2, Asian Handicap and Totals markets roughly every 15 minutes across Europe's major leagues, detects significant pre-kickoff price moves ("steam"), delivers custom-built alerts to SteamWatch Pro members on Telegram, and keeps a public historical record of how those moves performed.
 
 SteamWatch reports what moved and what happened next. It does not claim to know why a price moved.
 
@@ -16,14 +16,14 @@ SteamWatch accepts complete 1X2 books with finite decimal prices above 1.00 and 
 
 - Odds source: Pinnacle, via The Odds API, captured roughly every 15 minutes and stored as time-series snapshots. The closing line is the last snapshot before kickoff.
 - Leagues tracked: Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, Europa League, Conference League, UEFA Nations League.
-- A "steam move" here means an implied-probability shift of 3+ percentage points on an outcome before kickoff. Alerts fire at 4+ points within 16 hours of kickoff.
+- A "steam move" here means an implied-probability shift of 3+ percentage points on an outcome before kickoff. Telegram alerts are selected by SteamWatch’s proprietary, custom-built alert system. Exact trigger thresholds and timing rules are not published.
 - A "drifter" is the opposite of steam: an outcome whose price lengthened (implied probability fell) before kickoff.
 - Historical results and closing prices before February 2026 come from football-data.co.uk; from February 2026 they are SteamWatch's own capture.
 - Every match has its own page at /match/{id} with the open-to-kickoff price history for all three markets, server-rendered from the database.
 
 ## Data pages
 
-- [Live odds and biggest movers](https://www.steamwatch.io/): every tracked match with current prices, the biggest 48-hour moves, and late steam within 16 hours of kickoff.
+- [Live odds and biggest movers](https://www.steamwatch.io/): every tracked match with current prices, the biggest 48-hour moves, and selected pre-kickoff market moves.
 - [Dropping Odds](https://www.steamwatch.io/dropping-odds): the upcoming fixtures whose Pinnacle price shortened most in the last 48 hours, with opening price, current price and implied-probability change, server-rendered from the latest snapshot.
 - [League hubs](https://www.steamwatch.io/league/premier-league): one page per competition (premier-league, championship, la-liga, bundesliga, ligue-1, serie-a, champions-league, europa-league, conference-league) listing every match this season with closing 1X2 prices and a link to its price history.
 - [Steam Results](https://www.steamwatch.io/steam-results): every detected steam move tracked through to a result, with win rates, profit and loss and per-team rankings for the current season.

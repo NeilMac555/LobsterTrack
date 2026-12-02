@@ -53,7 +53,7 @@ export default function HomeHero({ record, recordState, mover, moversState, isSu
   return <section className="home-hero" aria-labelledby="home-hero-title">
     <div className="home-hero-copy">
       <h1 id="home-hero-title">Follow Pinnacle moves.<br />Get alerts on Telegram.</h1>
-      <p className="home-hero-description">Football price moves, delivered to SteamWatch Pro members.</p>
+      <p className="home-hero-description">Selected football price moves from our custom-built alert system, delivered to SteamWatch Pro members.</p>
 
       <dl className="home-hero-stats" aria-label="Telegram alert record">
         <div><dt>Profit</dt><dd className={returnTone(profit)}>{signed(profit, 2, 'u')}</dd></div>
@@ -73,7 +73,7 @@ export default function HomeHero({ record, recordState, mover, moversState, isSu
         <a href="#alert-record" className="home-hero-secondary">View results<Arrow /></a>
       </div>
       {!isSubscribed && <p className="home-hero-offer">€19.99/month. <strong>STEAM50</strong> gives 50% off for life.</p>}
-      <p className="home-hero-cadence">Match odds checked every 6 minutes inside 12 hours of kickoff; every 2 minutes in the final 30 minutes.</p>
+      <p className="home-hero-cadence">Built by SteamWatch. Our proprietary filters select the moves; Telegram brings them to you.</p>
       <p className="home-hero-disclaimer">Past results do not guarantee future returns.</p>
     </div>
 

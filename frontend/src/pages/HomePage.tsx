@@ -745,7 +745,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
             <p className="px-6 py-8 text-center text-slate-500 text-sm">No settled alerts yet this season</p>
           ) : (
             <>
-              <p className="px-4 py-3 text-xs text-slate-400">Before commission. New alerts from 1 Dec 2026: 2u at 30 to under 60 minutes before kickoff; otherwise 1u. Historical stakes stay at 1u. Prices: best observed price from our comparison list at send time, or Pinnacle fallback. Earlier alerts retain Pinnacle prices. Quotes and exchange liquidity are not guaranteed.</p>
+              <p className="px-4 py-3 text-xs text-slate-400">Before commission. From 1 Dec 2026, alert stakes vary between 1u and 2u; P/L uses the stake recorded for each alert. Historical stakes stay at 1u. Prices: best observed price from our comparison list at send time, or Pinnacle fallback. Earlier alerts retain Pinnacle prices. Quotes and exchange liquidity are not guaranteed.</p>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
