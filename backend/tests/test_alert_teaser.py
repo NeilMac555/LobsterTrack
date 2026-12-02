@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.models import Base, Match, SyndicateAlert
+from app.models import AlertPrice, AlertStake, Base, Match, SyndicateAlert
 from app.services import syndicate_alerter as sa
 from app.services.telegram_notifier import TelegramNotifier
 
@@ -107,7 +107,7 @@ class Notifier:
 class AlerterTeaserTests(unittest.TestCase):
     def setUp(self):
         engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-        Base.metadata.create_all(engine, tables=[Match.__table__, SyndicateAlert.__table__])
+        Base.metadata.create_all(engine, tables=[Match.__table__, SyndicateAlert.__table__, AlertPrice.__table__, AlertStake.__table__])
         self.db = sessionmaker(bind=engine)()
         self.match = Match(id="m1", sport_key="soccer_france_ligue_one", league_name="Ligue 1",
                            home_team="Brest", away_team="Paris FC",

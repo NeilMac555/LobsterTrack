@@ -134,7 +134,8 @@ export async function getSteamResults(params?: {
   if (params?.days) searchParams.set('days', String(params.days));
 
   const query = searchParams.toString();
-  return fetchJson<SteamResultsData>(`${API_BASE}/steam-results${query ? `?${query}` : ''}`, { cache: 'no-store' });
+  // Steam Results is the delivered Pro Telegram alert record.
+  return fetchJson<SteamResultsData>(`${API_BASE}/telegram-results${query ? `?${query}` : ''}`, { cache: 'no-store' });
 }
 
 export async function getDrifterResults(params?: {

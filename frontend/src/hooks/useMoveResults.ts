@@ -23,7 +23,7 @@ export function useMoveResults(kind: 'steam' | 'drift', league: string | null, d
       inFlight = true;
       try {
         const fetchResults = kind === 'steam' ? getSteamResults : getDrifterResults;
-        const result = await fetchResults({ league: league || undefined, days: days || undefined, limit: 200 });
+        const result = await fetchResults({ league: league || undefined, days: days || undefined, limit: kind === 'steam' ? 5000 : 200 });
         if (cancelled) return;
         hasData = true;
         setData(result);

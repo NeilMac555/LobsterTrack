@@ -32,15 +32,17 @@ class LeagueFactsTests(unittest.TestCase):
         self.assertEqual(facts_from_rows(rows)["matches"], LEAGUE_MIN_MATCHES)
 
     def test_copy_only_states_what_was_calculated(self):
-        no_data = league_paragraphs("Ligue 1", "ligue-1", None, None, "2026/27")
-        self.assertEqual([p["heading"] for p in no_data], [None, "Ligue 1 steam record"])
+        no_data = league_paragraphs("Ligue 1", "ligue-1", None, "2026/27")
+        self.assertEqual([p["heading"] for p in no_data], [None, "More Ligue 1 data"])
         self.assertNotIn("%", no_data[-1]["html"])
         facts = dict(matches=40, lead_days=12.34, margin_open=6.4, margin_close=2.9, median_biggest=1.9, moved=12, late_known=12, late=6)
-        full = league_paragraphs("Ligue 1", "ligue-1", facts, dict(total_moves=30, win_rate=40.0, roi_percent=-5.25), "2026/27")
+        full = league_paragraphs("Ligue 1", "ligue-1", facts, "2026/27")
         text = " ".join(p["html"] for p in full)
         for expected in ("12.3 days", "40 finished matches", "6.4%", "2.9%", "12 of those 40 matches (30%)", "In 6 of those 12 (50%)",
-                         "30 settled Ligue 1 team steam moves", "-5.2%", 'href="/league/ligue-1"'):
+                         'href="/league/ligue-1"'):
             self.assertIn(expected, text)
+        # The all-qualifying-moves return is no longer published anywhere.
+        self.assertNotIn("qualifying move", text)
 
 
 if __name__ == "__main__":

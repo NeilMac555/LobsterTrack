@@ -71,15 +71,11 @@ PROFIT_COLUMNS = ['Selection', 'Through', 'Bets', 'Won', 'Lost', 'Net P/L', 'ROI
 
 def steam_summary(db):
     start = _season_start()
-    moves = market_move_report(db, 1, start, _season_label(start), limit=0)
     alerts = telegram_report(db, limit=0)
-    latest = moves['latest_settled_kickoff']
-    return table('Season P/L across all competitions',
-                 f'From {start:%d %b %Y}, qualifying team moves use one unit per settled bet. Qualifying team moves use the largest recorded move in the final two hours, by fixture date. Delivered Telegram alerts are counted from {alert_record_start(start):%d %b %Y}, when the current alert model took effect, at the recorded odds and date sent. From 1 Dec 2026 alerts use the best observed comparison price or Pinnacle fallback; earlier alerts retain Pinnacle prices. From 1 Dec 2026, alert stakes vary between 1u and 2u; P/L uses each alert’s recorded stake. Historical stakes remain 1u. Alert ROI uses total settled units staked. Alert P/L is before commission. The two samples can overlap.',
+    return table('Pro Telegram alert record',
+                 f'Every steam alert sent to SteamWatch Pro members on Telegram from {alert_record_start(start):%d %b %Y}, all competitions, at the recorded odds and date sent. From 1 Dec 2026 alerts use the best observed comparison price or Pinnacle fallback; earlier alerts retain Pinnacle prices. From 1 Dec 2026, alert stakes vary between 1u and 2u; P/L uses each alert’s recorded stake. Historical stakes remain 1u. ROI uses total settled units staked. P/L is before commission.',
                  PROFIT_COLUMNS, [
-                     profit_row('Qualifying steam moves', moves['total_moves'], moves['total_wins'], moves['profit_units'],
-                                moves['roi_percent'], latest.date().isoformat() if latest else None),
-                     profit_row('Delivered Telegram alerts', alerts.total_moves, alerts.total_wins, alerts.profit_units,
+                     profit_row('Pro Telegram alerts', alerts.total_moves, alerts.total_wins, alerts.profit_units,
                                 alerts.roi_percent, alerts.profit_history[-1].date if alerts.profit_history else None)])
 
 

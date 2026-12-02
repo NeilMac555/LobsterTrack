@@ -26,7 +26,7 @@ SteamWatch accepts complete 1X2 books with finite decimal prices above 1.00 and 
 - [Live odds and biggest movers](https://www.steamwatch.io/): every tracked match with current prices, the biggest 48-hour moves, and selected pre-kickoff market moves.
 - [Dropping Odds](https://www.steamwatch.io/dropping-odds): the upcoming fixtures whose Pinnacle price shortened most in the last 48 hours, with opening price, current price and implied-probability change, server-rendered from the latest snapshot.
 - [League hubs](https://www.steamwatch.io/league/premier-league): one page per competition (premier-league, championship, la-liga, bundesliga, ligue-1, serie-a, champions-league, europa-league, conference-league) listing every match this season with closing 1X2 prices and a link to its price history.
-- [Steam Results](https://www.steamwatch.io/steam-results): every detected steam move tracked through to a result, with win rates, profit and loss and per-team rankings for the current season.
+- [Steam Results](https://www.steamwatch.io/steam-results): every SteamWatch Pro steam alert tracked through to a result, with win rates, profit and loss and per-team rankings for the current season.
 - [Drifters](https://www.steamwatch.io/drifters): the moves going the other way, with the same accounting.
 - [Closing Lines](https://www.steamwatch.io/closing-lines): the Pinnacle closing 1X2, Asian handicap and totals price for every finished match, by league and matchweek, with the opening price beside it.
 - [Team P/L](https://www.steamwatch.io/team-pnl): what backing or fading every club in every match at closing prices would have returned, by season and venue, since 2021/22.
@@ -60,12 +60,6 @@ SteamWatch accepts complete 1X2 books with finite decimal prices above 1.00 and 
 - Serie A underdogs were the worst blind bet at -15.6%; the Bundesliga (+1.1%) and Serie A (+0.4%) were the only leagues where the draw came out ahead.
 - Per-team view (all five leagues): e.g. Aston Villa all time +25.9% backing overall.
 - Prices: Pinnacle closes (football-data.co.uk to Jan 2026, SteamWatch capture from Feb 2026); Betfair Exchange closes stand in for ~200 matches between the two.
-
-## Key findings (Steam Results track record, 27 January 2026 to 1 September 2026)
-
-- 531 steam moves (3+ percentage-point implied-probability shortening before kickoff at Pinnacle) tracked through to a result: 216 won (40.7%), 128 drew, 187 lost.
-- Backing every steam move blind at the detected price returned -3.5%. Backing every drifter blind (797 moves, 35.6% won) also returned -3.5%.
-- A steam move shows the market changed its mind; it does not by itself show the market was wrong.
 
 ## Access
 

@@ -1323,7 +1323,9 @@ def get_match_market_context(match_id: str, db: Session = Depends(get_db)):
     return team_market_context(db, match)
 
 
-@router.get("/steam-results", response_model=SteamResultsResponse)
+# Not a public route since 2 Dec 2026: the site publishes the delivered
+# Telegram alert record only (/telegram-results). Kept as a function for
+# internal checks and tests.
 async def get_steam_results(
     db: Session = Depends(get_db),
     league: Optional[str] = Query(None),

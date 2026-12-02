@@ -2,7 +2,7 @@ import { SharpSideSoccerContextLink } from '../components/SharpSideSoccer';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { getBiggestMovers, getSteamResults } from '../api';
+import { getBiggestMovers } from '../api';
 import type { BiggestMover } from '../types';
 
 // /dropping-odds — the client-rendered twin of
@@ -62,7 +62,6 @@ function DroppingOdds({ league }: { league?: string }) {
   const [movers, setMovers] = useState<BiggestMover[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
-  const [record, setRecord] = useState<string>("The season's record of every logged steam move is on Steam Results.");
 
   useEffect(() => {
     let cancelled = false;
@@ -95,11 +94,6 @@ function DroppingOdds({ league }: { league?: string }) {
         .catch(() => { if (!cancelled) setMissing(true); });
     } else {
       refresh();
-      getSteamResults({ limit: 1 }).then((r) => {
-        if (cancelled || !r.total_moves) return;
-        const roi = r.roi_percent ?? 0;
-        setRecord(`So far in ${r.season_label ?? 'this season'} SteamWatch has recorded ${r.total_moves} settled team steam moves: ${(r.win_rate ?? 0).toFixed(1)}% won. Flat 1u at each selection's largest recorded qualifying move price returned ${roi > 0 ? '+' : ''}${roi.toFixed(1)}%. This is a descriptive movement record, not Telegram alert performance.`);
-      }).catch(() => {});
     }
     const timer = window.setInterval(() => { if (!document.hidden) refresh(); }, 300_000);
     return () => { cancelled = true; window.clearInterval(timer); };
@@ -260,10 +254,9 @@ function DroppingOdds({ league }: { league?: string }) {
         </p>
         <h2 className="text-lg font-bold text-white pt-3">Steamers and drifters</h2>
         <p>
-          SteamWatch logs a drop of 3 percentage points or more before kickoff as a steamer and follows it to the result on{' '}
+          When a price drops sharply late on, SteamWatch sends a Pro alert on Telegram. Every alert is followed to the result on{' '}
           <Link to="/steam-results" className="text-cyan-400 hover:underline">Steam Results</Link>.
           The opposite move, a price that lengthens, is a drifter, and those are tracked on <Link to="/drifters" className="text-cyan-400 hover:underline">Drifters</Link>.
-          {' '}{record}
         </p>
         <p>
           Background: <Link to="/blog/what-are-steam-moves-in-football-betting" className="text-cyan-400 hover:underline">what steam moves are</Link>,{' '}

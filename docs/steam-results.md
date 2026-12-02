@@ -2,7 +2,7 @@
 
 Updated 19 October 2026.
 
-- `/api/steam-results`: all recorded qualifying home/away 1X2 steam selections, independent of Telegram delivery.
+- All recorded qualifying home/away 1X2 steam selections, independent of Telegram delivery: no longer published. Since 2 December 2026 the Steam Results page and every public summary show the delivered Telegram alert record only, and `/api/steam-results` is not a public route.
 - `/api/drifter-results`: all recorded qualifying home/away 1X2 drifts, using the same selection rules.
 - `/api/telegram-results`: the separate confirmed-sent-alert ledger, including draw bets and actual sent prices. `/api/steam-moves` and the homepage syndicate widget continue to use sent alerts.
 

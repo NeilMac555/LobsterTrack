@@ -366,14 +366,14 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
     path: 'steam-results',
     title: 'Football Steam Move Results and ROI | SteamWatch',
     description:
-      'Historical performance data for tracked football steam moves across major European leagues, including win rates and P/L.',
+      'The full record of SteamWatch Pro steam alerts on football: every alert, the Pinnacle price when it fired, the result, win rate and P/L.',
     ogType: 'website',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Dataset',
       name: 'SteamWatch Football Steam Move Results',
       description:
-        'Historical performance data for tracked football steam moves across major European leagues, including win rates and P/L',
+        'The full record of SteamWatch Pro steam alerts on football: every alert, the Pinnacle price when it fired, the result, win rate and P/L',
       url: `${DOMAIN}/steam-results`,
       temporalCoverage: '2025/..',
       creator: { '@type': 'Organization', name: 'SteamWatch', url: DOMAIN },
@@ -381,10 +381,9 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
     },
     noscriptHtml: `<h1>Steam Results</h1>
 <div data-public-summary="steam-results"><!--live-public-summary--></div>
-<p>Current-season team selections whose Pinnacle 1X2 price shortened by at least 3 percentage points from the first recorded quote, observed in the final two hours before kickoff.</p>
-<p>Each team counts once per fixture, using its largest qualifying recorded move. P/L uses flat 1 unit stakes at that price. Draw selections are excluded; drawn matches lose a team win bet. Pending and interrupted fixtures are excluded from settled P/L.</p>
-<p>The interactive table refreshes every minute and on tab return, with league, minimum-sample and last-30-day filters. Team rankings require at least three settled selections.</p>
-<p>This describes all qualifying recorded team movements, independently of Telegram delivery. Largest-move returns are a descriptive record, not a first-alert betting strategy.</p>
+<p>Every steam alert sent to SteamWatch Pro members on Telegram since 1 September, followed through to the result. Each alert is logged at the price when it fired.</p>
+<p>Alerts up to 30 November are 1 unit at the Pinnacle price. From 1 December stakes are 1 or 2 units, at the best bookmaker price recorded when the alert fired. Home, away and draw alerts all count. Alerts on matches still to finish are added once the result is in. Past results are no guarantee of future results.</p>
+<p>The interactive table refreshes every minute, with league and last-30-day filters. Pro members also get team rankings.</p>
 <p><a href="https://www.steamwatch.io/steam-results">Steam Results</a> · <a href="https://www.steamwatch.io/drifters">Drifters</a> · <a href="https://www.steamwatch.io">Back to SteamWatch</a></p>`,
   },
   {
@@ -1016,7 +1015,7 @@ writePage('', renderPage({
 <h2>What is on the site</h2>
 <ul>
   <li><a href="/">Biggest movers</a>: the largest 1X2, Asian handicap and totals moves over the last 48 hours, with every tracked match's price history one click away.</li>
-  <li><a href="/steam-results">Steam Results</a>: every detected steam move tracked through to a result, with win rates and profit/loss.</li>
+  <li><a href="/steam-results">Steam Results</a>: every Pro steam alert tracked through to a result, with win rates and profit/loss.</li>
   <li><a href="/drifters">Drifters</a>: the moves going the other way, with the same accounting.</li>
   <li><a href="/closing-lines">Closing Lines</a>: the Pinnacle close on 1X2, Asian handicap and totals for every finished match, by matchweek.</li>
   <li><a href="/team-pnl">Team P/L</a> and <a href="/longshot-bias">Longshot Bias</a>: what blindly backing or fading teams, favourites, underdogs and draws at closing prices would have returned since 2021/22.</li>

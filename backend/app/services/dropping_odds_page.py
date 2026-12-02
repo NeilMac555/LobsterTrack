@@ -80,22 +80,9 @@ def _kickoff(dt: datetime) -> str:
 MARKET_LABEL = {"1x2": "1X2", "totals": "Totals", "spreads": "Asian handicap"}
 
 
-def steam_record_sentence(db: Session) -> str:
-    """Same all-qualifying-move cohort as the Steam Results page."""
-    from app.api.routes import _season_start, _season_label
-    from app.services.market_move_results import market_move_report
-    report = market_move_report(db, 1, _season_start(), _season_label(), limit=1)
-    if not report['total_moves']:
-        return "The season's record of qualifying steam moves is on Steam Results."
-    return (f"So far in {_season_label()} SteamWatch has recorded {report['total_moves']} settled team steam moves: "
-            f"{report['win_rate']:.1f}% won. Flat 1u at each selection's largest recorded qualifying move price "
-            f"returned {report['roi_percent']:+.1f}%. This is a descriptive movement record, not Telegram alert performance.")
-
-
-def intro_html(record: str) -> str:
+def intro_html() -> str:
     """The ~200-word intro. Kept in one place; DroppingOddsPage.tsx carries
-    the same text for the client-rendered view. `record` is the live Steam
-    Results sentence."""
+    the same text for the client-rendered view."""
     return (
         "<p class=\"pr-lead\">Dropping odds are prices that have shortened since they opened. The table lists the "
         "upcoming fixtures whose Pinnacle price has dropped most over the last 48 hours, with the opening price, the "
@@ -107,10 +94,9 @@ def intro_html(record: str) -> str:
         "totals markets. The change is given in implied-probability points: 100 divided by the price, now minus then. "
         "A move from 2.00 to 1.80 raises implied probability from 50% to 55.6%: +5.6 percentage points, a 10% fall in decimal odds.</p>"
         "<h2>Steamers and drifters</h2>"
-        "<p>SteamWatch logs a drop of 3 percentage points or more before kickoff as a steamer and follows it to the result on "
+        "<p>When a price drops sharply late on, SteamWatch sends a Pro alert on Telegram. Every alert is followed to the result on "
         "<a href=\"/steam-results\">Steam Results</a>. "
-        "The opposite move, a price that lengthens, is a drifter, and those are tracked on <a href=\"/drifters\">Drifters</a>. "
-        f"{record}</p>"
+        "The opposite move, a price that lengthens, is a drifter, and those are tracked on <a href=\"/drifters\">Drifters</a>.</p>"
         "<p>Background: <a href=\"/blog/what-are-steam-moves-in-football-betting\">what steam moves are</a>, "
         "<a href=\"/blog/what-is-a-drifter-in-football-betting\">what a drifter is</a> and "
         "<a href=\"/blog/how-to-read-closing-lines-in-football-betting\">how to read closing lines</a>.</p>"
@@ -186,7 +172,7 @@ def _render(db: Session) -> str:
         "<p class=\"pr-meta\">Implied change is in percentage points, largest first; positive means the price shortened. Each match links to its full "
         "open-to-kickoff price history.</p>"
         '<p>A shortening price shows market movement; it does not identify who bet or prove a profitable edge. Compare like-for-like lines and check the current available price.</p>'
-        f"{intro_html(steam_record_sentence(db))}"
+        f"{intro_html()}"
         f"{_sharp_side_callout()}"
         f"<h2>Dropping odds by competition</h2><p>{league_nav_html(db)}</p>"
         "<h2>More on SteamWatch</h2>"
@@ -307,7 +293,7 @@ def facts_from_rows(rows) -> dict | None:
     }
 
 
-def league_paragraphs(name: str, slug: str, facts: dict | None, record: dict | None, season: str) -> list[dict]:
+def league_paragraphs(name: str, slug: str, facts: dict | None, season: str) -> list[dict]:
     """[{heading, html}]. heading is None for the lead. html may hold links."""
     out = [{"heading": None, "html": (
         f"The table lists the upcoming {_esc(name)} fixtures whose Pinnacle price has shortened most over the last 48 hours, "
@@ -328,13 +314,8 @@ def league_paragraphs(name: str, slug: str, facts: dict | None, record: dict | N
             scope = f"In {late} of those {moved}" if known == moved else f"In {late} of the {known} with a price on record 24 hours out"
             text_ += f" {scope} ({100 * late / known:.0f}%), more than half of the move came in the final 24 hours."
         out.append({"heading": f"How far {name} prices move", "html": text_})
-    rec = ""
-    if record and record.get("total_moves"):
-        rec = (f"SteamWatch has {record['total_moves']} settled {_esc(name)} team steam moves in {season}: "
-               f"{record['win_rate']:.1f}% won, and a flat 1u at each selection's largest recorded qualifying move price "
-               f"returned {record['roi_percent']:+.1f}%. This is a descriptive movement record, not Telegram alert performance. ")
-    out.append({"heading": f"{name} steam record", "html": (
-        f"{rec}Every logged move is on <a href=\"/steam-results\">Steam Results</a>. Fixtures, results and closing prices "
+    out.append({"heading": f"More {name} data", "html": (
+        "Every SteamWatch Pro alert is followed to the result on <a href=\"/steam-results\">Steam Results</a>. Fixtures, results and closing prices "
         f"for the competition are on <a href=\"/league/{slug}\">{_esc(name)} odds movement</a>, and all competitions are on "
         "<a href=\"/dropping-odds\">Dropping Odds Today</a>.")})
     return out
@@ -346,7 +327,6 @@ def league_content(db: Session, slug: str) -> dict | None:
     from sqlalchemy import text
     from app.api.routes import _season_label, _season_start
     from app.services import fixtures as fx
-    from app.services.market_move_results import market_move_report
 
     sport_key = fx.SLUG_TO_KEY.get(slug)
     if not sport_key or sport_key not in page_leagues(db):
@@ -357,10 +337,6 @@ def league_content(db: Session, slug: str) -> dict | None:
     name = fx.LEAGUES[sport_key][1]
     rows = db.execute(text(_FACTS_SQL), {"k": sport_key, "since": _season_start(), "now": datetime.utcnow()}).fetchall()
     facts = facts_from_rows(rows)
-    try:
-        record = market_move_report(db, 1, _season_start(), _season_label(), league=sport_key, limit=1)
-    except Exception:
-        record = None
     content = {
         "slug": slug,
         "sport_key": sport_key,
@@ -368,8 +344,8 @@ def league_content(db: Session, slug: str) -> dict | None:
         "h1": f"{name} Dropping Odds",
         "title": f"{name} Dropping Odds Today | SteamWatch",
         "description": (f"{name} fixtures whose Pinnacle odds dropped most in the last 48 hours, plus when prices open, "
-                        "how far they move and the competition's steam record this season."),
-        "paragraphs": league_paragraphs(name, slug, facts, record, _season_label()),
+                        "and how far they move."),
+        "paragraphs": league_paragraphs(name, slug, facts, _season_label()),
     }
     _league_cache[slug] = (time.time() + LEAGUE_FACTS_TTL_SECONDS, content)
     return content
