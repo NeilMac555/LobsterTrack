@@ -28,7 +28,7 @@ class ResultsFetcher:
     async def update_steam_move_results(self) -> dict:
         """
         Fetch results for matches with pending steam moves and update them.
-        Only looks at matches that have completed (past commence_time + 3 hours).
+        Only looks at matches that have completed (past commence_time + 90 minutes).
         """
         summary = {
             "leagues_processed": 0,
@@ -40,8 +40,8 @@ class ResultsFetcher:
         db = SessionLocal()
         try:
             # Find steam moves that need result updates
-            # Look for matches that started more than 3 hours ago (should be finished)
-            cutoff_time = datetime.utcnow() - timedelta(hours=3)
+            # Check after 90 minutes; only provider-confirmed completed games settle.
+            cutoff_time = datetime.utcnow() - timedelta(minutes=90)
 
             pending_moves = (
                 db.query(SteamMove)

@@ -4305,6 +4305,15 @@ async def get_alert_diagnostics(
     }
 
 
+@router.post("/admin/refresh-alert-results")
+async def refresh_alert_results(password: str = Query(...)):
+    """Refresh provider final scores, never caller-supplied scores."""
+    if password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail="Invalid password")
+    from app.services.results_fetcher import ResultsFetcher
+    return await ResultsFetcher().update_steam_move_results()
+
+
 @router.get("/admin/scheduler-status")
 async def get_scheduler_status(
     password: str = Query(..., description="Admin password"),

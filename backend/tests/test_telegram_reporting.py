@@ -48,6 +48,24 @@ class TelegramReportingTests(unittest.TestCase):
    asyncio.run(ResultsFetcher().update_steam_move_results())
   self.assertTrue(alert_moves(self.db)[0].won)
   self.assertEqual(self.db.query(SteamMove).count(),0)
+ def test_recent_final_settles_but_live_score_does_not(self):
+  self.add('recent_final',score=None);self.add('still_live',score=None)
+  for name in ['recent_final','still_live']:
+   self.db.get(Match,name).commence_time=self.now-timedelta(minutes=115)
+  self.db.commit()
+  class FakeResponse:
+   def raise_for_status(self):pass
+   def json(self):return [dict(id=name,completed=name=='recent_final',home_team='Home '+name,away_team='Away '+name,scores=[{'name':'Home '+name,'score':'2'},{'name':'Away '+name,'score':'1'}]) for name in ['recent_final','still_live']]
+  class Client:
+   async def __aenter__(self):return self
+   async def __aexit__(self,*args):pass
+   async def get(self,*args,**kwargs):return FakeResponse()
+  with patch('app.services.results_fetcher.SessionLocal',lambda:Session(self.engine)),patch('app.services.results_fetcher.httpx.AsyncClient',return_value=Client()):
+   asyncio.run(ResultsFetcher().update_steam_move_results())
+  rows={m.match_id:m for m in alert_moves(self.db)}
+  self.assertTrue(rows['recent_final'].won)
+  self.assertFalse(rows['still_live'].result_updated)
+
  def test_homepage_only_sent_and_freezes_price(self):
   self.add('upcoming')
   self.db.get(Match,'upcoming').commence_time=self.now+timedelta(hours=2);self.db.commit()
