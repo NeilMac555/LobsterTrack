@@ -27,6 +27,7 @@ const ClubRatingsPage = lazy(() => import('./pages/ClubRatingsPage'));
 const FormLabPage = lazy(() => import('./pages/FormLabPage'));
 const ResearchLabPage = lazy(() => import('./pages/ResearchLabPage'));
 const TeamPLPage = lazy(() => import('./pages/TeamPLPage'));
+const SteamMapPage = lazy(() => import('./pages/SteamMapPage'));
 // PowerRankingsPage is temporarily hidden (see the redirected route below).
 const InPlayJumpsPage = lazy(() => import('./pages/InPlayJumpsPage'));
 const LongshotBiasPage = lazy(() => import('./pages/LongshotBiasPage'));
@@ -56,6 +57,7 @@ function App() {
               <Route path="closing-lines" element={<ClosingLinesPage />} />
               <Route path="cl-closing-lines" element={<Navigate to="/closing-lines?league=soccer_uefa_champs_league" replace />} />
               <Route path="team-pnl" element={<TeamPLPage />} />
+              <Route path="steam-map" element={<SteamMapPage />} />
               {/* Power Rankings hidden 2026-08-15 per Neil after the deploy
                   outage — parked, not deleted (the fitter, API routes and
                   data all remain; the weekly refresh job is paused in

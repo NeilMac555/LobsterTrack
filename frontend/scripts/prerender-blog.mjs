@@ -541,6 +541,27 @@ ${sharpSideLinks.predictor}
 <p>{{HEADLINE}} Rolling xG is a form view and feeds no odds calculation on this site. The closing prices the market set for the same matches are in the <a href="/closing-lines">closing-line archive</a>.</p>`,
   },
   {
+    path: 'steam-map',
+    title: 'Team Steam Map: Who Gets Backed, Who Drifts | SteamWatch',
+    description:
+      'Which football teams the market keeps backing and which keep drifting before kickoff, with the return at the closing price and the goals lines that move. Top five leagues.',
+    ogType: 'website',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'SteamWatch Team Steam Map',
+      description:
+        'Per-team record of Pinnacle price moves before kickoff across the top five European football leagues',
+      url: `${DOMAIN}/steam-map`,
+      publisher: { '@type': 'Organization', name: 'SteamWatch', url: DOMAIN },
+    },
+    noscriptHtml: `<h1>Team Steam Map | SteamWatch</h1>
+<p>Some teams are backed week after week. Others keep drifting. The Team Steam Map counts both for every club in the Premier League, La Liga, Serie A, Bundesliga and Ligue 1 this season, and sets them against what backing that club at the Pinnacle closing price has returned.</p>
+<p>Members see a chart of every team, the goals lines that keep rising or falling, and the coming week's fixtures with both teams' records beside them. The page updates daily.</p>
+<p>The Team Steam Map is part of <a href="https://www.steamwatch.io/pro">SteamWatch Pro</a>. It is a record of how prices have moved. It says nothing about why they moved, and past movement is no guarantee of future movement.</p>
+<p><a href="https://www.steamwatch.io/steam-results">Steam Results</a> · <a href="https://www.steamwatch.io/dropping-odds">Dropping Odds</a> · <a href="https://www.steamwatch.io">Back to SteamWatch</a></p>`,
+  },
+  {
     path: 'drifters',
     title: 'Football Drifters: Odds That Lengthened | SteamWatch',
     description:
@@ -803,6 +824,7 @@ const NAV_LINKS = [
   ['/steam-results', 'Steam Results'],
   ['/dropping-odds', 'Dropping Odds'],
   ['/closing-lines', 'Closing Lines'],
+  ['/steam-map', 'Team Steam Map'],
   ['/drifters', 'Drifters'],
   ['/team-pnl', 'Team P/L'],
   ['/longshot-bias', 'Longshot Bias'],
@@ -868,7 +890,7 @@ const NAV_HTML = `<header class="pr-header"><div class="pr-wrap pr-bar">
 </div></header>`;
 
 const FOOTER_HTML = `<footer class="pr-footer"><div class="pr-cols">
-<div><h4>Data</h4>${[['/', 'Live odds & biggest movers'], ['/steam-results', 'Steam Results'], ['/dropping-odds', 'Dropping Odds'], ['/drifters', 'Drifters'], ['/closing-lines', 'Closing Lines'], ['/team-pnl', 'Team P/L'], ['/longshot-bias', 'Longshot Bias']].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
+<div><h4>Data</h4>${[['/', 'Live odds & biggest movers'], ['/steam-results', 'Steam Results'], ['/dropping-odds', 'Dropping Odds'], ['/steam-map', 'Team Steam Map'], ['/drifters', 'Drifters'], ['/closing-lines', 'Closing Lines'], ['/team-pnl', 'Team P/L'], ['/longshot-bias', 'Longshot Bias']].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h4>Leagues</h4><a href="/league/premier-league">Premier League</a><a href="/league/championship">EFL Championship</a><a href="/league/la-liga">La Liga</a><a href="/league/bundesliga">Bundesliga</a><a href="/league/ligue-1">Ligue 1</a><a href="/league/serie-a">Serie A</a><a href="/league/champions-league">Champions League</a><a href="/league/europa-league">Europa League</a><a href="/league/conference-league">Conference League</a></div>
 <div><h4>Tools</h4>${TOOL_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h4>Blog</h4>${POSTS.map((p) => `<a href="/blog/${p.slug}">${esc(p.title)}</a>`).join('')}<a href="/blog">All posts</a></div>

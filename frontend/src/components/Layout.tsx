@@ -17,6 +17,7 @@ const leagues = VISIBLE_LEAGUES;
 const results = [
   { name: 'Steam Results', path: '/steam-results', icon: '⚡' },
   { name: 'Dropping Odds', path: '/dropping-odds', icon: '↓' },
+  { name: 'Team Steam Map', path: '/steam-map', icon: '◎' },
   { name: 'Drifter Results', path: '/drifters', icon: '↑' },
   { name: 'Team P/L', path: '/team-pnl', icon: '£' },
   { name: 'Longshot Bias', path: '/longshot-bias', icon: '⚖' },
@@ -108,7 +109,8 @@ export default function Layout() {
   const isPowerRankingsPage = location.pathname === '/power-rankings';
   const isLongshotBiasPage = location.pathname === '/longshot-bias';
   const isDroppingOddsPage = location.pathname === '/dropping-odds';
-  const isResultsPage = isSteamResultsPage || isDroppingOddsPage || isDriftersPage || isTeamPLPage || isLongshotBiasPage;
+  const isSteamMapPage = location.pathname === '/steam-map';
+  const isResultsPage = isSteamResultsPage || isDroppingOddsPage || isSteamMapPage || isDriftersPage || isTeamPLPage || isLongshotBiasPage;
   const isOverviewPage = !location.hash && !currentLeague && !isToolsPage && !isSteamResultsPage && !isDriftersPage && !isClosingLinesPage && !isTeamPLPage && !isPowerRankingsPage && !isLongshotBiasPage && location.pathname === '/';
 
   const navItemClass = (active: boolean) =>
@@ -585,6 +587,17 @@ export default function Layout() {
                   >
                     <span className="text-lg">&#9889;</span>
                     <span className="font-medium">Steam Results</span>
+                  </Link>
+                  <Link
+                    to="/steam-map"
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors ${
+                      isSteamMapPage
+                        ? 'bg-cyan-600/20 text-cyan-400'
+                        : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700 hover:text-white'
+                    }`}
+                  >
+                    <span className="text-lg">&#9678;</span>
+                    <span className="font-medium">Team Steam Map</span>
                   </Link>
                   <Link
                     to="/drifters"
