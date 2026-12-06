@@ -216,6 +216,21 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
         oddsFormat={oddsFormat}
       />}
 
+      {/* Launch notice for the Team Steam Map. Remove once it is no longer new. */}
+      {!league && (
+        <Link
+          to="/steam-map"
+          className="group flex items-center gap-3 mb-4 sm:mb-6 px-3 sm:px-4 py-2.5 rounded-md border border-cyan-500/30 bg-cyan-500/[0.06] hover:bg-cyan-500/10 hover:border-cyan-400/50 transition-colors"
+        >
+          <span className="shrink-0 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-extrabold tracking-[0.08em]">NEW</span>
+          <span className="min-w-0 flex-1 text-sm text-slate-300">
+            <span className="font-semibold text-white">Team Steam Map.</span>{' '}
+            See which clubs get backed week after week, and which keep drifting.
+          </span>
+          <span className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-300 group-hover:text-cyan-200">View <span aria-hidden="true">&rarr;</span></span>
+        </Link>
+      )}
+
       {/* Terminal-style stat strip — live snapshot of what SteamWatch is tracking.
           Only shown on the main (unfiltered) homepage view. */}
       {false && !league && (

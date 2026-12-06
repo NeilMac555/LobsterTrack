@@ -14,10 +14,12 @@ import { xgTablesUrl, trackXGTablesClick } from './XGTables';
 
 const leagues = VISIBLE_LEAGUES;
 
-const results = [
+// `isNew: true` adds the red NEW badge to the entry, and to the Results
+// button itself, so a fresh page is visible before the menu is opened.
+const results: Array<{ name: string; path: string; icon: string; isNew?: boolean }> = [
   { name: 'Steam Results', path: '/steam-results', icon: '⚡' },
   { name: 'Dropping Odds', path: '/dropping-odds', icon: '↓' },
-  { name: 'Team Steam Map', path: '/steam-map', icon: '◎' },
+  { name: 'Team Steam Map', path: '/steam-map', icon: '◎', isNew: true },
   { name: 'Drifter Results', path: '/drifters', icon: '↑' },
   { name: 'Team P/L', path: '/team-pnl', icon: '£' },
   { name: 'Longshot Bias', path: '/longshot-bias', icon: '⚖' },
@@ -155,6 +157,11 @@ export default function Layout() {
                   className={navItemClass(isResultsPage) + ' flex items-center gap-1'}
                 >
                   Results
+                  {results.some((item) => item.isNew) && (
+                    <span className="px-1 py-px rounded bg-red-600 text-white text-[8px] font-extrabold tracking-[0.08em] leading-none">
+                      NEW
+                    </span>
+                  )}
                   <svg
                     className={`w-3 h-3 transition-transform duration-200 ${resultsOpen ? 'rotate-180' : ''}`}
                     fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -178,7 +185,12 @@ export default function Layout() {
                           }`}
                         >
                           <span className="w-4 text-center text-sm text-slate-400">{item.icon}</span>
-                          <span>{item.name}</span>
+                          <span className="flex-1">{item.name}</span>
+                          {item.isNew && (
+                            <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-extrabold tracking-[0.08em]">
+                              NEW
+                            </span>
+                          )}
                         </Link>
                       );
                     })}
@@ -597,7 +609,10 @@ export default function Layout() {
                     }`}
                   >
                     <span className="text-lg">&#9678;</span>
-                    <span className="font-medium">Team Steam Map</span>
+                    <span className="font-medium flex-1">Team Steam Map</span>
+                    <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-extrabold tracking-[0.08em]">
+                      NEW
+                    </span>
                   </Link>
                   <Link
                     to="/drifters"
