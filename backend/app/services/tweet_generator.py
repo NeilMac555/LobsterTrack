@@ -21,7 +21,10 @@ posted_tweets table — every send routes through `post_once` which is the
 single point that records the row.
 
 Style rules per Neil:
-  - No links, no hashtags, no marketing CTAs
+  - No hashtags. late_steam tweets end with the Pro link (Neil, Dec 2026);
+    the in-play recap carries no link.
+  - late_steam alternates: one tweet shows the full move, the next shows
+    the match only and points to Pro, and so on (Neil, 6 Dec 2026).
   - Country flag emojis on every team
   - Bare numbers, arrows, short sentences — let the data speak
 
@@ -232,7 +235,31 @@ def render_late_steam_tweet(
         f"{ko_str}\n"
         "\n"
         f"{outcome_name} {opening_odds:.2f} → {current_odds:.2f} ({sign}{prob_change_pp:.1f}pp implied)\n"
-        "Sharp money piling in."
+        "Sharp money piling in.\n"
+        "\n"
+        f"Get every alert on Telegram with Pro: {PRO_URL}"
+    )
+
+
+PRO_URL = "https://www.steamwatch.io/pro"
+
+
+def render_late_steam_teaser_tweet(match: Match, minutes_to_ko: int) -> str:
+    """The every-other-alert tweet: match and time to kickoff only. Never
+    pass the side, the price or the size of the move in here."""
+    hf = flag(match.home_team)
+    af = flag(match.away_team)
+    ko_str = f"KO in {minutes_to_ko} min" if minutes_to_ko >= 0 else f"Live (T+{abs(minutes_to_ko)} min)"
+    return (
+        "🚨 LATE STEAM\n"
+        "\n"
+        f"{hf} {match.home_team} 🆚 {af} {match.away_team}\n"
+        f"{ko_str}\n"
+        "\n"
+        "🔒 Side and price are live for Pro members now.\n"
+        "\n"
+        f"Get every alert on Telegram with Pro: {PRO_URL}\n"
+        "Code STEAM50, 50% off for life"
     )
 
 
@@ -310,9 +337,16 @@ def post_late_steam_tweet(
     """Called from syndicate_alerter when a Telegram alert fires.
     One tweet per match max — subsequent steam alerts on the same match
     add Telegram messages but no new tweet."""
-    text = render_late_steam_tweet(
-        match, outcome_name, opening_odds, current_odds, prob_change_pp, minutes_to_ko
-    )
+    # Alternate full alert / teaser. Every posted late_steam tweet adds one
+    # row, so the count flips the choice each time; a failed post adds no
+    # row and the next alert gets the same kind.
+    posted = db.query(PostedTweet).filter(PostedTweet.tweet_type == "late_steam").count()
+    if posted % 2 == 0:
+        text = render_late_steam_tweet(
+            match, outcome_name, opening_odds, current_odds, prob_change_pp, minutes_to_ko
+        )
+    else:
+        text = render_late_steam_teaser_tweet(match, minutes_to_ko)
     return post_once(db, "late_steam", text, match_id=match.id)
 
 
