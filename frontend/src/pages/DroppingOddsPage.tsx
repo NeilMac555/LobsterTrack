@@ -1,4 +1,5 @@
 import { SharpSideSoccerContextLink } from '../components/SharpSideSoccer';
+import ProBar from '../components/ProBar';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
@@ -194,6 +195,7 @@ function DroppingOdds({ league }: { league?: string }) {
         <p className="max-w-[72ch] text-slate-200 text-[15px] leading-relaxed" dangerouslySetInnerHTML={{ __html: lead.html }} />
         <h2 className="text-lg font-bold text-white mt-8 mb-3">Biggest {content.name} drops in the last 48 hours</h2>
         {table}
+        <ProBar placement="dropping-odds" />
         <p className="text-xs text-slate-500 mt-3 max-w-[72ch]">
           From is the opening price, or the price 48 hours ago for matches listed earlier than that. Implied change is in percentage points, largest first; positive means the price shortened.
         </p>
@@ -230,6 +232,7 @@ function DroppingOdds({ league }: { league?: string }) {
       <p className="text-xs text-slate-400 mb-3">Refreshes every five minutes while this page is visible.{checkedAt && ` Last checked ${checkedAt.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' })} UTC.`} This is the page check time, not the age of every quote.</p>
       <h2 className="text-lg font-bold text-white mt-8 mb-3">Biggest drops in the last 48 hours</h2>
       {table}
+      <ProBar placement="dropping-odds" />
       <p className="text-xs text-slate-500 mt-3 max-w-[72ch]">
         From is the opening price, or the price 48 hours ago for matches listed earlier than that.
       </p>

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import type { ReactNode } from 'react';
 import { requestMagicLink, verifyMagicLink, getMe, createCheckoutSession, createPortalSession, createTelegramInvite } from '../api/auth';
 import type { UserInfo } from '../api/auth';
+import { track } from '../utils/track';
 
 interface AuthContextType {
   user: UserInfo | null;
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!t) return;
     console.log('[Auth] subscribe() token prefix:', t.substring(0, 20) + '...');
     const { checkout_url } = await createCheckoutSession(t);
+    track('Checkout Started', { source: 'signed-in' });
     window.location.href = checkout_url;
   }, [token]);
 

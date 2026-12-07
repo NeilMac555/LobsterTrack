@@ -1,4 +1,5 @@
 import { SharpSideSoccerContextLink } from '../components/SharpSideSoccer';
+import ProBar from '../components/ProBar';
 import { ClosingLinesGuide } from '../components/ResearchPageGuide';
 import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -147,6 +148,7 @@ export default function ClosingLinesPage() {
       <ClosingLinesGuide />
       {!league && <PublicSummary page="closing-lines" />}
       <SharpSideSoccerContextLink placement="closing-lines" />
+      <ProBar placement="closing-lines" />
       {/* Free for everyone since 2026-08-23 (Neil: "closing lines doesn't
           need to be behind a paywall") — the blur + PaywallOverlay that
           used to gate this page is in git history if it's ever wanted

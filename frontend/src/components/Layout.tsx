@@ -11,6 +11,7 @@ import CheckoutSuccessBanner from './CheckoutSuccessBanner';
 import ProSessionIntro from './ProSessionIntro';
 import AmIUpCTA from './AmIUpCTA';
 import { xgTablesUrl, trackXGTablesClick } from './XGTables';
+import { track } from '../utils/track';
 
 const leagues = VISIBLE_LEAGUES;
 
@@ -343,6 +344,16 @@ export default function Layout() {
                 </button>
               )}
             </div>
+
+            {/* Mobile Go Pro: the desktop button lives in the block above */}
+            {!isSubscribed && (
+              <button
+                onClick={() => { setMobileMenuOpen(false); track('CTA: Header', { device: 'mobile' }); navigate("/pro"); }}
+                className="lg:hidden ml-auto mr-2 flex-shrink-0 px-3 py-1.5 rounded-md font-mono text-[11px] font-bold uppercase tracking-[0.1em] bg-gradient-to-br from-cyan-400 to-cyan-500 text-slate-900 shadow-sm shadow-cyan-500/40"
+              >
+                Go Pro →
+              </button>
+            )}
 
             {/* Mobile menu button */}
             <button

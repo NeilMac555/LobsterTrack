@@ -19,6 +19,7 @@ import PinnacleSource from '../components/PinnacleSource';
 import Sparkline from '../components/Sparkline';
 import { countryFlagImgUrl } from '../utils/countryFlags';
 import Bet105Button from '../components/Bet105Button';
+import ProBar from '../components/ProBar';
 import XgGapNote from '../components/XgGapNote';
 import { XGTablesMatchLink } from '../components/XGTables';
 import TeamMarketContext from '../components/TeamMarketContext';
@@ -432,6 +433,8 @@ function MatchDetailContent({ matchId }: { matchId?: string }) {
           />
         </div>
       </div>
+
+      <ProBar placement="match" />
 
       <TeamMarketContext matchId={match.id} />
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { NoAccountError, createPublicCheckoutSession } from '../api/auth';
+import { track } from '../utils/track';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export default function LoginModal({ isOpen, onClose, mode = 'signin' }: LoginMo
     if (mode === 'subscribe') {
       try {
         const { checkout_url } = await createPublicCheckoutSession(email);
+        track('Checkout Started', { source: 'email-form' });
         window.location.href = checkout_url;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to start checkout');
@@ -59,6 +61,7 @@ export default function LoginModal({ isOpen, onClose, mode = 'signin' }: LoginMo
     setError('');
     try {
       const { checkout_url } = await createPublicCheckoutSession(email);
+      track('Checkout Started', { source: 'no-account' });
       window.location.href = checkout_url;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start checkout');

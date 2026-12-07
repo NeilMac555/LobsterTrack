@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { track } from '../utils/track';
 
 /**
  * Shows a confirmation banner after Stripe redirects back with ?checkout=success.
@@ -24,6 +25,19 @@ export default function CheckoutSuccessBanner() {
       refreshUser().catch(() => {});
     }
   }, [isSuccess, user, refreshUser]);
+
+  // Count the conversion once per browser session, so a refresh of the
+  // success page does not count twice.
+  useEffect(() => {
+    if (!isSuccess) return;
+    try {
+      if (sessionStorage.getItem('checkout_completed_tracked')) return;
+      sessionStorage.setItem('checkout_completed_tracked', '1');
+    } catch {
+      // Storage blocked: still count it.
+    }
+    track('Checkout Completed');
+  }, [isSuccess]);
 
   if (!isSuccess || dismissed) return null;
 
