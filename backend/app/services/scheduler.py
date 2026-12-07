@@ -690,7 +690,7 @@ class OddsScheduler:
         )
         from app.services.european_xg import refresh_european_xg
         self.scheduler.add_job(
-            refresh_european_xg, trigger=CronTrigger(hour=6, minute=15),
+            refresh_european_xg, trigger=CronTrigger(hour=6, minute=15, timezone="UTC"),
             id="european_xg_daily", name="European Sportmonks xG refresh",
             replace_existing=True, max_instances=1, coalesce=True,
         )
@@ -700,7 +700,7 @@ class OddsScheduler:
         # retagged by their analysts. Catches every matchweek once.
         self.scheduler.add_job(
             self.xg_refresh_job,
-            trigger=CronTrigger(day_of_week="mon", hour=3, minute=0),
+            trigger=CronTrigger(day_of_week="mon", hour=3, minute=0, timezone="UTC"),
             id="xg_refresh_weekly",
             name="Weekly Understat archive refresh for forecasts",
             replace_existing=True,
@@ -737,7 +737,7 @@ class OddsScheduler:
         # constants (10:00). See historical_price_fill_job.
         self.scheduler.add_job(
             self.historical_price_fill_job,
-            trigger=CronTrigger(day_of_week="mon", hour=9, minute=30),
+            trigger=CronTrigger(day_of_week="mon", hour=9, minute=30, timezone="UTC"),
             id="historical_price_fill_weekly",
             name="Weekly historical price fill from SteamWatch closing lines",
             replace_existing=True,
@@ -750,7 +750,7 @@ class OddsScheduler:
         # week's freshest historical_matches rather than racing it.
         self.scheduler.add_job(
             self.league_constants_refresh_job,
-            trigger=CronTrigger(day_of_week="mon", hour=10, minute=0),
+            trigger=CronTrigger(day_of_week="mon", hour=10, minute=0, timezone="UTC"),
             id="league_constants_refresh_weekly",
             name="Weekly league constants refresh (avgGoalsPerTeam/homeAwayRatio)",
             replace_existing=True,

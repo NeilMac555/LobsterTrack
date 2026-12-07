@@ -58,8 +58,15 @@ from .schemas import (
     FavDogTeamsResponse,
 )
 
-# Simple admin password
-ADMIN_PASSWORD = "SoccerMatics33"
+# Admin password comes from the ADMIN_PASSWORD environment variable (set in
+# Railway). If it is not set, every admin endpoint refuses all requests.
+import os as _os
+ADMIN_PASSWORD = _os.environ.get("ADMIN_PASSWORD") or None
+
+
+def _require_admin(password):
+    if not ADMIN_PASSWORD or password != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail="Invalid password")
 
 router = APIRouter()
 settings = get_settings()
@@ -327,11 +334,15 @@ async def get_match_detail(match_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/fetch", response_model=FetchStatus)
-async def trigger_fetch():
+async def trigger_fetch(
+    password: Optional[str] = Query(None),
+    x_admin_password: Optional[str] = Header(None),
+):
     """
-    Manually trigger an odds fetch.
-    Useful for testing or immediate updates.
+    Manually trigger an odds fetch. Admin only: each call spends
+    Odds API credits.
     """
+    _require_admin(x_admin_password or password)
     from app.services.odds_fetcher import odds_fetcher
 
     try:
@@ -4778,9 +4789,14 @@ async def get_forecast(forecast_id: int, db: Session = Depends(get_db)):
 @router.post("/forecast")
 def create_forecast(
     body: dict,
+    password: Optional[str] = Query(None),
+    x_admin_password: Optional[str] = Header(None),
     db: Session = Depends(get_db),
 ):
     """
+    Admin only while the Forecast page is hidden (see App.tsx); remove the
+    _require_admin line below when the page is re-enabled.
+
     Run the forecast engine on a natural-language question. Deliberately
     a sync `def` route: the Monte Carlo is CPU-bound, so FastAPI runs it
     on the threadpool instead of blocking the event loop.
@@ -4791,6 +4807,8 @@ def create_forecast(
     from app.models import Forecast
     from app.services.forecast import run_forecast
     from app.services.forecast.engine import serialize_payload
+
+    _require_admin(x_admin_password or password)
 
     question = (body.get("question") or "").strip()
     if not question:

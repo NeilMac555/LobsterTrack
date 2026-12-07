@@ -199,7 +199,11 @@ app = FastAPI(
     title="LobsterTrack",
     description="Soccer betting odds tracker - Pinnacle 1x2 markets",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    # Public API docs are off: they listed every endpoint, admin ones included.
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 # Configure CORS for frontend
@@ -453,6 +457,5 @@ else:
         return {
             "name": "LobsterTrack",
             "description": "Soccer odds tracking API",
-            "docs": "/docs",
             "health": "/api/health"
         }
