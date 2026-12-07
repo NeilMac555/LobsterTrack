@@ -14,6 +14,11 @@ destination.mkdir(parents=True, exist_ok=True)
 source = (args.snapshot / 'manager-elo.html').read_text(encoding='utf-8')
 payload = (args.snapshot / 'manager-elo-data.json').read_text(encoding='utf-8')
 data = json.loads(payload)
+assignment_audit = json.loads((args.snapshot / 'manager-assignments.json').read_text(encoding='utf-8'))
+assert assignment_audit['as_of'] == data['as_of'], 'Assignment audit snapshot mismatch'
+replayed_ledger = json.loads((args.snapshot / 'trophy-ledger.json').read_text(encoding='utf-8'))
+assert len(replayed_ledger) == data['trophy_model']['ledger_titles'], 'Replayed trophy ledger mismatch'
+
 private = root / 'backend/app/data/manager-ratings.json'
 previous_path = args.previous or private
 previous = json.loads(previous_path.read_text(encoding='utf-8')) if previous_path.exists() else None
@@ -52,6 +57,8 @@ source = source.replace('</html>', '<style id="steamwatch-theme">'+theme+'</styl
 private = root / 'backend/app/data/manager-ratings.json'
 private.parent.mkdir(parents=True, exist_ok=True)
 private.write_text(payload, encoding='utf-8')
+(root / 'backend/app/data/manager-assignments.json').write_text(json.dumps(assignment_audit,separators=(',',':')),encoding='utf-8')
+(root / 'scripts/manager-model/trophy-ledger.json').write_text(json.dumps(replayed_ledger,ensure_ascii=False,indent=2),encoding='utf-8')
 preview = {**data, 'access': 'public'}
 scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, flags=re.S)
 source = re.sub(r'<script[^>]*>.*?</script>', '', source, flags=re.S)

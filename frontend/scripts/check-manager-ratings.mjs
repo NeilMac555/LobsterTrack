@@ -16,6 +16,6 @@ assert.equal((html.match(/<h1>/g)||[]).length,1);
 assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
 const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1]));
 assert.ok(schemas.some(s=>s['@type']==='Dataset' && s.isAccessibleForFree));
-assert.ok(schemas.some(s=>s['@type']==='FAQPage' && s.mainEntity.length===6));
+assert.ok(schemas.some(s=>s['@type']==='FAQPage' && s.mainEntity.length===7));
 assert.ok(html.includes(data.as_of.slice(0,10)));
 console.log('Public HTML, movement arrows, canonical and structured data checks passed.');

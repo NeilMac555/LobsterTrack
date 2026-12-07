@@ -2176,5 +2176,115 @@
     "name": "Marco Rose",
     "source": "https://www.inter.it/en/news/inter-leipzig-champions-league-2024-2025",
     "verified_at": "2026-10-30"
+  },
+  {
+    "fixture_id": 18847925,
+    "team_id": 377,
+    "date": "2023-08-11",
+    "previous_coach_id": 19960388,
+    "coach_id": 464975,
+    "name": "Francisco Javier Rodríguez Vílchez",
+    "source": "https://www.youtube.com/watch?v=ZAujTuRWjII",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 18847938,
+    "team_id": 377,
+    "date": "2023-08-21",
+    "previous_coach_id": 19960388,
+    "coach_id": 464975,
+    "name": "Francisco Javier Rodríguez Vílchez",
+    "source": "https://www.youtube.com/watch?v=ZAujTuRWjII",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 18847950,
+    "team_id": 377,
+    "date": "2023-08-28",
+    "previous_coach_id": 19960388,
+    "coach_id": 464975,
+    "name": "Francisco Javier Rodríguez Vílchez",
+    "source": "https://www.youtube.com/watch?v=ZAujTuRWjII",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 18847957,
+    "team_id": 377,
+    "date": "2023-09-02",
+    "previous_coach_id": 19960388,
+    "coach_id": 464975,
+    "name": "Francisco Javier Rodríguez Vílchez",
+    "source": "https://www.youtube.com/watch?v=ZAujTuRWjII",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 253124,
+    "team_id": 690,
+    "date": "2016-08-27",
+    "previous_coach_id": 523953,
+    "coach_id": 896572,
+    "name": "Frédéric Antonetti",
+    "source": "https://www.ogcnissa.com/articles-12061-ligue-1-nice-lille-les-groupes",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 19427105,
+    "team_id": 6131,
+    "date": "2025-07-10",
+    "previous_coach_id": 144867,
+    "coach_id": 37336840,
+    "name": "Shota Makharadze",
+    "source": "https://fmf.md/noutate/14163/liga-conferintei-petrocubbirkirkara-30-formatia-din-hincesti-se-califica-in-turul-doi-preliminar",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 19427790,
+    "team_id": 6131,
+    "date": "2025-07-17",
+    "previous_coach_id": 144867,
+    "coach_id": 37336840,
+    "name": "Shota Makharadze",
+    "source": "https://fmf.md/noutate/14163/liga-conferintei-petrocubbirkirkara-30-formatia-din-hincesti-se-califica-in-turul-doi-preliminar",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 19427812,
+    "team_id": 5909,
+    "date": "2025-07-24",
+    "previous_coach_id": 1477639,
+    "coach_id": 13238945,
+    "name": "Grigoriy Babayan",
+    "source": "https://www.uefa.com/news-media/mediaservices/informationkits/competitions/uefaconferenceleague/2026/match/2045762/printmatchpresskits/",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 19427775,
+    "team_id": 6217,
+    "date": "2025-07-31",
+    "previous_coach_id": 1477639,
+    "coach_id": 1119869,
+    "name": "Oleg Kubarev",
+    "source": "https://fmf.md/noutate/14323/liga-conferintei-zimbru-sia-incheiat-parcursul-european",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 19427124,
+    "team_id": 5893,
+    "date": "2025-07-10",
+    "previous_coach_id": 461083,
+    "coach_id": null,
+    "name": "Blazho Lazarovski (provider identity unavailable)",
+    "source": "https://www.uefa.com/uefaconferenceleague/match/2045354/",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "fixture_id": 19427793,
+    "team_id": 5893,
+    "date": "2025-07-17",
+    "previous_coach_id": 461083,
+    "coach_id": null,
+    "name": "Blazho Lazarovski (provider identity unavailable)",
+    "source": "https://www.uefa.com/uefaconferenceleague/match/2045354/",
+    "verified_at": "2026-12-07"
   }
 ]

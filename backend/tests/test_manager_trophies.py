@@ -6,7 +6,7 @@ apply=runpy.run_path(str(ROOT/'scripts/manager-model/trophy_model.py'))['apply_t
 class TrophyTests(unittest.TestCase):
  def test_published_composite_and_corrections(self):
   d=json.loads((ROOT/'backend/app/data/manager-ratings.json').read_text(encoding='utf-8'))
-  self.assertEqual(d['model_version'],'elo-plus-half-trophies-v1')
+  self.assertEqual(d['model_version'],'elo-relative-entry-half-trophies-v2')
   eligible=[r for r in d['rows'] if r['eligible']]
   self.assertEqual([r['rank'] for r in eligible],list(range(1,len(eligible)+1)))
   for r in d['rows']:
@@ -18,8 +18,8 @@ class TrophyTests(unittest.TestCase):
   d={'ranking_start':'2026-06-01','as_of':'2026-10-30','rows':[{'id':1,'impact':12,'eligible':True}]}
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder);(p/'history').mkdir();(p/'trophy-ledger.json').write_text(json.dumps(ledger),encoding='utf-8')
-   apply(d,p);self.assertEqual(d['rows'][0]['score'],12)
+   apply(d,p,ledger);self.assertEqual(d['rows'][0]['score'],12)
    newseason={'league_id':8,'id':2,'name':'2026/2027','finished':True,'ending_at':'2026-10-01'}
    (p/'history/new.json').write_text(json.dumps(newseason),encoding='utf-8')
-   with self.assertRaisesRegex(AssertionError,'New completed title season'):apply(d,p)
+   with self.assertRaisesRegex(AssertionError,'New completed title season'):apply(d,p,ledger)
 if __name__=='__main__':unittest.main()
