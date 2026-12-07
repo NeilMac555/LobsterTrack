@@ -37,6 +37,13 @@ class Settings(BaseSettings):
     stripe_publishable_key: str = ""
     stripe_webhook_secret: str = ""
     stripe_price_id: str = ""
+    # Yearly Pro price. Empty means the yearly plan is switched off.
+    stripe_annual_price_id: str = ""
+
+    @property
+    def stripe_pro_price_ids(self) -> list[str]:
+        """Every Stripe price that counts as SteamWatch Pro."""
+        return [p for p in (self.stripe_price_id, self.stripe_annual_price_id) if p]
 
     # Email (Resend)
     resend_api_key: str = ""

@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../contexts/AuthContext';
 import LoginModal from '../components/LoginModal';
+import { getAnnualPlanAvailable } from '../api/auth';
+import type { ProPlan } from '../api/auth';
+import { track } from '../utils/track';
 import './ProPage.css';
 import { SharpSideSoccerCard } from '../components/SharpSideSoccer';
 import proContent from '../content/pro.json';
@@ -17,11 +20,15 @@ export default function ProPage() {
   const { user, isSubscribed, isLoading, subscribe } = useAuth();
   const [modal, setModal] = useState<'signin' | 'subscribe' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [annualAvailable, setAnnualAvailable] = useState(false);
+  const [plan, setPlan] = useState<ProPlan>('monthly');
+  useEffect(() => { let live = true; getAnnualPlanAvailable().then(ok => { if (live) setAnnualAvailable(ok); }); return () => { live = false; }; }, []);
+  const yearly = annualAvailable && plan === 'annual';
   const [error, setError] = useState('');
   async function checkout() {
     if (!user) { setModal('subscribe'); return; }
     setBusy(true); setError('');
-    try { await subscribe(); } catch (e) { setError(e instanceof Error ? e.message : 'Checkout could not start. Please try again.'); setBusy(false); }
+    try { await subscribe(yearly ? 'annual' : 'monthly'); } catch (e) { setError(e instanceof Error ? e.message : 'Checkout could not start. Please try again.'); setBusy(false); }
   }
   const cta = isSubscribed
     ? <Link className={buttonStyle + ' w-full'} to="/tools/form-lab">Open Form Lab →</Link>
@@ -44,8 +51,12 @@ export default function ProPage() {
         </div>
         <div className="pro-price rounded-2xl border border-cyan-400/30 bg-slate-800/80 p-6 sm:p-8 shadow-xl">
           <div className="flex items-center justify-between gap-3"><span className="text-lg font-bold text-white">Your research, upgraded.</span><span className="rounded-md bg-cyan-400/10 px-2 py-1 text-xs font-bold text-cyan-300">PRO</span></div>
-          <div className="mt-7 flex items-baseline gap-2"><span className="text-5xl font-bold tracking-tight text-white">€19.99</span><span className="text-slate-400">/ month</span></div>
-          <p className="mt-2 text-sm text-slate-400">Monthly subscription. Renews automatically.</p>
+          {annualAvailable && !isSubscribed && <div role="group" aria-label="Billing period" className="mt-6 grid grid-cols-2 gap-1 rounded-lg border border-slate-600 bg-slate-900/60 p-1 text-sm font-semibold">
+            <button type="button" aria-pressed={!yearly} onClick={() => setPlan('monthly')} className={`rounded-md px-3 py-2 ${!yearly ? 'bg-cyan-400 text-slate-900' : 'text-slate-300 hover:text-white'}`}>Monthly</button>
+            <button type="button" aria-pressed={yearly} onClick={() => { setPlan('annual'); track('Plan Selected', { plan: 'annual' }); }} className={`rounded-md px-3 py-2 ${yearly ? 'bg-cyan-400 text-slate-900' : 'text-slate-300 hover:text-white'}`}>Yearly · save €90</button>
+          </div>}
+          <div className="mt-7 flex items-baseline gap-2"><span className="text-5xl font-bold tracking-tight text-white">{yearly ? '€149' : '€19.99'}</span><span className="text-slate-400">{yearly ? '/ year' : '/ month'}</span></div>
+          <p className="mt-2 text-sm text-slate-400">{yearly ? 'Works out at €12.42 a month. Billed once a year. Renews automatically.' : 'Monthly subscription. Renews automatically.'}</p>
           <ul className="my-7 space-y-3">{inclusions.map(x => <li key={x} className="flex gap-3 text-sm text-slate-200"><span className="text-cyan-300" aria-hidden="true">✓</span>{x}</li>)}</ul>
           {isSubscribed && <p className="mb-3 text-sm text-cyan-300">You already have Pro. Your tools are ready.</p>}{cta}
           {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
@@ -62,6 +73,6 @@ export default function ProPage() {
     <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6 sm:p-9"><h2 className="text-2xl font-bold text-white">Start with the move. Go deeper with Pro.</h2><div className="mt-6 grid gap-6 md:grid-cols-2"><div><h3 className="font-semibold text-slate-200">Free to explore</h3><p className="mt-2 leading-relaxed text-slate-400">Follow the odds overview and explore public results and tool previews.</p></div><div className="md:border-l md:border-slate-700 md:pl-6"><h3 className="font-semibold text-cyan-300">Pro adds the detail</h3><p className="mt-2 leading-relaxed text-slate-300">Research form in depth, compare underlying performances, examine full team rankings and generate model prices.</p></div></div></section>
     <section className="mx-auto max-w-3xl py-14"><h2 className="mb-6 text-2xl font-bold text-white">Before you join</h2>{faqs.map(([q,a]) => <details key={q} className="border-b border-slate-700 py-5"><summary className="cursor-pointer font-semibold text-slate-200">{q}</summary><p className="mt-3 leading-relaxed text-slate-400">{a}</p></details>)}</section>
     <section className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-7 sm:p-10 text-center"><h2 className="text-3xl font-bold text-white">Give your research more depth.</h2><p className="mt-3 text-slate-400">SteamWatch Pro. €19.99 per month.</p><div className="mx-auto mt-6 max-w-sm">{cta}</div></section>
-    {modal && <LoginModal key={modal} isOpen onClose={() => setModal(null)} mode={modal} />}
+    {modal && <LoginModal key={modal} isOpen onClose={() => setModal(null)} mode={modal} plan={yearly ? 'annual' : 'monthly'} />}
   </div>;
 }

@@ -89,20 +89,23 @@ class StripeReconciler:
         # every Stripe product in the account.
         try:
             active_by_email: dict[str, Any] = {}
-            for sub in stripe.Subscription.list(
-                status="active",
-                price=settings.stripe_price_id,
-                limit=100,
-                expand=["data.customer"],
-            ).auto_paging_iter():
-                customer = sub.customer
-                email = getattr(customer, "email", None)
-                if not email:
-                    continue
-                email = email.lower().strip()
-                existing = active_by_email.get(email)
-                if existing is None or sub.created > existing.created:
-                    active_by_email[email] = sub
+            # Monthly and yearly Pro are separate Stripe prices; a member
+            # on either one is a Pro member.
+            for price_id in settings.stripe_pro_price_ids:
+                for sub in stripe.Subscription.list(
+                    status="active",
+                    price=price_id,
+                    limit=100,
+                    expand=["data.customer"],
+                ).auto_paging_iter():
+                    customer = sub.customer
+                    email = getattr(customer, "email", None)
+                    if not email:
+                        continue
+                    email = email.lower().strip()
+                    existing = active_by_email.get(email)
+                    if existing is None or sub.created > existing.created:
+                        active_by_email[email] = sub
             summary["stripe_active_count"] = len(active_by_email)
         except Exception as e:
             logger.error("stripe_reconciler: list subscriptions failed", error=str(e))

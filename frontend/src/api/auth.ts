@@ -61,11 +61,25 @@ export async function getMe(token: string): Promise<UserInfo> {
   return res.json();
 }
 
-export async function createPublicCheckoutSession(email: string): Promise<{ checkout_url: string }> {
+export type ProPlan = 'monthly' | 'annual';
+
+/** Whether the yearly plan is switched on. False on any failure, so the
+ *  page falls back to monthly only. */
+export async function getAnnualPlanAvailable(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/stripe/plans`);
+    if (!res.ok) return false;
+    return (await res.json()).annual === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function createPublicCheckoutSession(email: string, plan: ProPlan = 'monthly'): Promise<{ checkout_url: string }> {
   const res = await fetch(`${API_BASE}/stripe/create-public-checkout-session`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email, plan }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({ detail: 'Failed to start checkout' }));
@@ -74,10 +88,11 @@ export async function createPublicCheckoutSession(email: string): Promise<{ chec
   return res.json();
 }
 
-export async function createCheckoutSession(token: string): Promise<{ checkout_url: string }> {
+export async function createCheckoutSession(token: string, plan: ProPlan = 'monthly'): Promise<{ checkout_url: string }> {
   const res = await fetch(`${API_BASE}/stripe/create-checkout-session`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({ detail: 'Failed to create checkout' }));

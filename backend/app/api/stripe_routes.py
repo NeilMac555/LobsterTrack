@@ -2,6 +2,7 @@ import stripe
 import structlog
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import Literal
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
@@ -16,6 +17,19 @@ from app.services.email_sender import email_sender
 class PublicCheckoutRequest(BaseModel):
     email: EmailStr
     manager_ratings: bool = False
+    plan: Literal["monthly", "annual"] = "monthly"
+
+
+class CheckoutRequest(BaseModel):
+    plan: Literal["monthly", "annual"] = "monthly"
+
+
+def _price_for_plan(plan: str) -> str:
+    if plan == "annual":
+        if not settings.stripe_annual_price_id:
+            raise HTTPException(status_code=400, detail="The yearly plan is not available right now.")
+        return settings.stripe_annual_price_id
+    return settings.stripe_price_id
 
 logger = structlog.get_logger()
 settings = get_settings()
@@ -30,8 +44,13 @@ def _get_stripe():
 
 
 @stripe_router.post("/create-checkout-session")
-async def create_checkout_session(user: User = Depends(require_user), db: Session = Depends(get_db)):
+async def create_checkout_session(
+    body: CheckoutRequest | None = None,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
     _get_stripe()
+    price_id = _price_for_plan(body.plan if body else "monthly")
 
     # Create Stripe customer if needed
     if not user.stripe_customer_id:
@@ -42,7 +61,7 @@ async def create_checkout_session(user: User = Depends(require_user), db: Sessio
     session = stripe.checkout.Session.create(
         customer=user.stripe_customer_id,
         mode="subscription",
-        line_items=[{"price": settings.stripe_price_id, "quantity": 1}],
+        line_items=[{"price": price_id, "quantity": 1}],
         success_url=f"{settings.frontend_url}/tools/match-predictor?checkout=success",
         cancel_url=f"{settings.frontend_url}/tools/match-predictor?checkout=cancel",
         allow_promotion_codes=True,
@@ -64,6 +83,7 @@ async def create_public_checkout_session(
     bounce them to the sign-in flow instead (prevents double-billing).
     """
     _get_stripe()
+    price_id = _price_for_plan(body.plan)
 
     email = body.email.lower().strip()
 
@@ -80,7 +100,7 @@ async def create_public_checkout_session(
 
     session_kwargs = dict(
         mode="subscription",
-        line_items=[{"price": settings.stripe_price_id, "quantity": 1}],
+        line_items=[{"price": price_id, "quantity": 1}],
         success_url=f"{settings.frontend_url}/tools/match-predictor?checkout=success",
         cancel_url=f"{settings.frontend_url}/?checkout=cancel",
         allow_promotion_codes=True,
@@ -95,6 +115,16 @@ async def create_public_checkout_session(
 
     session = stripe.checkout.Session.create(**session_kwargs)
     return {"checkout_url": session.url}
+
+
+@stripe_router.get("/plans")
+async def list_plans():
+    """Which plans the site can sell. The Pro page hides the yearly
+    option until a yearly price has been configured."""
+    return {
+        "monthly": bool(settings.stripe_price_id),
+        "annual": bool(settings.stripe_price_id and settings.stripe_annual_price_id),
+    }
 
 
 @stripe_router.post("/create-portal-session")
@@ -437,7 +467,7 @@ def _is_steamwatch_pro_subscription(sub_data: dict) -> bool:
     items = (sub_data.get("items") or {}).get("data") or []
     for item in items:
         price = (item.get("price") or {}).get("id")
-        if price == settings.stripe_price_id:
+        if price in settings.stripe_pro_price_ids:
             return True
     return False
 

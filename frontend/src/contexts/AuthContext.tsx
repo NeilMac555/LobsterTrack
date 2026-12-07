@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { requestMagicLink, verifyMagicLink, getMe, createCheckoutSession, createPortalSession, createTelegramInvite } from '../api/auth';
-import type { UserInfo } from '../api/auth';
+import type { ProPlan, UserInfo } from '../api/auth';
 import { track } from '../utils/track';
 
 interface AuthContextType {
@@ -13,7 +13,7 @@ interface AuthContextType {
   verify: (token: string) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
-  subscribe: () => Promise<void>;
+  subscribe: (plan?: ProPlan) => Promise<void>;
   manageSubscription: () => Promise<void>;
   joinTelegram: () => Promise<void>;
 }
@@ -86,12 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token]);
 
-  const subscribe = useCallback(async () => {
+  const subscribe = useCallback(async (plan: ProPlan = 'monthly') => {
     const t = token || localStorage.getItem('auth_token');
     if (!t) return;
     console.log('[Auth] subscribe() token prefix:', t.substring(0, 20) + '...');
-    const { checkout_url } = await createCheckoutSession(t);
-    track('Checkout Started', { source: 'signed-in' });
+    const { checkout_url } = await createCheckoutSession(t, plan);
+    track('Checkout Started', { source: 'signed-in', plan });
     window.location.href = checkout_url;
   }, [token]);
 

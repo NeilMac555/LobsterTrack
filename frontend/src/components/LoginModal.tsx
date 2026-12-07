@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { NoAccountError, createPublicCheckoutSession } from '../api/auth';
+import type { ProPlan } from '../api/auth';
 import { track } from '../utils/track';
 
 interface LoginModalProps {
@@ -10,9 +11,11 @@ interface LoginModalProps {
    *  when opened from the header Go Pro button so users aren't confused
    *  by a 'Sign in' title when they clicked a subscribe CTA. */
   mode?: 'signin' | 'subscribe';
+  /** Which Pro plan a subscribe goes to. Monthly unless told otherwise. */
+  plan?: ProPlan;
 }
 
-export default function LoginModal({ isOpen, onClose, mode = 'signin' }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, mode = 'signin', plan = 'monthly' }: LoginModalProps) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [step, setStep] = useState<'email' | 'sent' | 'no-account'>('email');
@@ -32,8 +35,8 @@ export default function LoginModal({ isOpen, onClose, mode = 'signin' }: LoginMo
     // surface as a friendly inline error that points them to Sign In.
     if (mode === 'subscribe') {
       try {
-        const { checkout_url } = await createPublicCheckoutSession(email);
-        track('Checkout Started', { source: 'email-form' });
+        const { checkout_url } = await createPublicCheckoutSession(email, plan);
+        track('Checkout Started', { source: 'email-form', plan });
         window.location.href = checkout_url;
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to start checkout');
@@ -60,8 +63,8 @@ export default function LoginModal({ isOpen, onClose, mode = 'signin' }: LoginMo
     setRedirecting(true);
     setError('');
     try {
-      const { checkout_url } = await createPublicCheckoutSession(email);
-      track('Checkout Started', { source: 'no-account' });
+      const { checkout_url } = await createPublicCheckoutSession(email, plan);
+      track('Checkout Started', { source: 'no-account', plan });
       window.location.href = checkout_url;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start checkout');
