@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import pinnaclePost from '../content/pinnacle-post.json';
+
+// Body HTML shared with scripts/prerender-blog.mjs (single source: the JSON).
+const pinnacleBody = pinnaclePost.body.join(String.fromCharCode(10));
 
 export interface BlogPost {
   slug: string;
@@ -818,5 +822,18 @@ export const BLOG_POSTS: BlogPost[] = [
         </p>
       </>
     ),
+  },
+  {
+    slug: pinnaclePost.slug,
+    title: pinnaclePost.title,
+    seoTitle: pinnaclePost.seoTitle,
+    description: pinnaclePost.description,
+    author: pinnaclePost.author,
+    datePublished: pinnaclePost.datePublished,
+    dateFormatted: pinnaclePost.dateFormatted,
+    readTime: pinnaclePost.readTime,
+    faq: pinnaclePost.faq,
+    noscriptHtml: `<h1>${pinnaclePost.title}</h1>${pinnacleBody}`,
+    content: <div className="[&_a]:text-red-400 [&_a:hover]:text-red-300" dangerouslySetInnerHTML={{ __html: pinnacleBody }} />,
   },
 ];

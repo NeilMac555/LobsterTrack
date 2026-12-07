@@ -1,0 +1,78 @@
+{
+  "_comment": "Single source for the blog post /blog/best-sites-for-tracking-pinnacle-line-moves. Read by src/blog/posts.tsx (React) and scripts/prerender-blog.mjs (static HTML). Competitor facts were read from each product's own website on 7 December 2026; re-check them before changing the date. HTML attributes use single quotes so the strings need no escaping.",
+  "slug": "best-sites-for-tracking-pinnacle-line-moves",
+  "title": "Best Sites for Tracking Pinnacle Line Moves",
+  "seoTitle": "Best Sites for Tracking Pinnacle Line Moves | SteamWatch",
+  "description": "Six ways to follow Pinnacle line movement compared: what each one tracks, what it costs, and which bettor it suits. Checked 7 December 2026.",
+  "author": "Neil Macdonald",
+  "datePublished": "2026-12-07",
+  "dateFormatted": "December 7, 2026",
+  "readTime": "6 min read",
+  "faq": [
+    {
+      "question": "What is the best site for tracking Pinnacle line moves?",
+      "answer": "It depends on the sport and how fast you need the move. For football, SteamWatch tracks Pinnacle 1X2, Asian Handicap and Totals prices from open to kickoff, free, with a public record of how alerted moves performed. For alerts within seconds across several sports, Pinnacle Odds Dropper is a paid service built for that. If you want raw data to build your own tracker, The Odds API includes Pinnacle."
+    },
+    {
+      "question": "Do Oddschecker and OddsPortal show Pinnacle line moves?",
+      "answer": "Not specifically. As of 7 December 2026, the Oddschecker football market movers page and the OddsPortal dropping odds page both measure moves across many bookmakers, and neither lets you filter to Pinnacle alone. They show that a price is moving in the wider market, not what Pinnacle did."
+    },
+    {
+      "question": "Is there a free way to track Pinnacle odds movement?",
+      "answer": "Yes, for football. SteamWatch shows live Pinnacle prices, the biggest 48-hour moves, dropping odds, closing lines and each match price history without an account. The Odds API also has a free starter tier of 500 credits a month that includes Pinnacle, although its historical odds need a paid plan."
+    },
+    {
+      "question": "Why do bettors track Pinnacle rather than other bookmakers?",
+      "answer": "Pinnacle accepts high stakes and does not close winning accounts in the way most bookmakers do, so its prices are shaped by well-informed money. When the Pinnacle price moves, other bookmakers tend to follow. That makes its line the common reference point for where the market thinks a price should be."
+    }
+  ],
+  "body": [
+    "<p>I built SteamWatch, so I am one of the options on this list. I have tried to describe each one the way its own website does, and to say plainly where SteamWatch is the wrong pick. Prices and features were checked on each site on 7 December 2026.</p>",
+    "<h2>The short answer</h2>",
+    "<ul>",
+    "<li><strong>Football, free, with a results record:</strong> <a href='/pinnacle-line-moves'>SteamWatch</a>.</li>",
+    "<li><strong>Alerts within seconds, several sports, paid:</strong> Pinnacle Odds Dropper.</li>",
+    "<li><strong>Moves across many bookmakers, not Pinnacle alone:</strong> Oddschecker market movers or OddsPortal dropping odds.</li>",
+    "<li><strong>Raw data to build your own:</strong> The Odds API.</li>",
+    "</ul>",
+    "<h2>What to look for in a Pinnacle tracker</h2>",
+    "<ul>",
+    "<li><strong>Is it really Pinnacle?</strong> Many dropping odds pages count moves across dozens of bookmakers. That is useful, but it is a different thing from the Pinnacle line.</li>",
+    "<li><strong>How fast is it?</strong> Some tools alert within seconds. Others take a snapshot every few minutes.</li>",
+    "<li><strong>Which sports and markets?</strong> Check that it covers what you bet.</li>",
+    "<li><strong>Can you see the history?</strong> The opening price, the path to kickoff and the closing line.</li>",
+    "<li><strong>Is there a record of what happened next?</strong> A move on its own tells you little. A tracked record tells you whether following moves like it has paid.</li>",
+    "</ul>",
+    "<h2>1. SteamWatch</h2>",
+    "<p><a href='/pinnacle-line-moves'>SteamWatch</a> records Pinnacle 1X2, Asian Handicap and Totals prices roughly every 15 minutes, from the opening price to kickoff. It covers the Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, the three UEFA club competitions and the Nations League.</p>",
+    "<p>Free, with no account: live prices, the <a href='/dropping-odds'>biggest drops of the last 48 hours</a>, <a href='/closing-lines'>closing lines</a> and a price history page for every match. <a href='/pro'>SteamWatch Pro</a> is €19.99 per month and adds Telegram alerts for selected pre-kickoff moves and the full team rankings.</p>",
+    "<p>What sets it apart is the record. Every alerted move is followed through to a result on <a href='/steam-results'>Steam Results</a>, and the moves going the other way are on <a href='/drifters'>Drifters</a>.</p>",
+    "<p><strong>Not the right pick if:</strong> you bet sports other than football, you need a move within seconds of it happening, or you want many bookmakers side by side.</p>",
+    "<h2>2. Pinnacle Odds Dropper</h2>",
+    "<p>A paid alert service. Its site says it tracks Pinnacle around the clock and notifies you when odds drop, across moneyline, totals and spreads. It also includes a bet tracker with automatic grading. It does not publish a list of sports, though its customer quotes mention tennis, soccer and European basketball. It states that it is not affiliated with Pinnacle.</p>",
+    "<p>There is no free tier shown. The plans listed on 7 December 2026 were €38, €69 and €93 per month, each with a 21-day money-back guarantee. Push notifications are on the top plan only.</p>",
+    "<p><strong>Pick it if:</strong> speed is the point, you bet more than football, and the price fits your staking. <strong>Bear in mind:</strong> the site shows customer testimonials, not a public record of how its drops performed.</p>",
+    "<h2>3. Oddschecker football market movers</h2>",
+    "<p>A free web table of football selections whose odds have shortened or lengthened, with tabs for steamers and drifters. It measures movement across many bookmakers at once and shows how many of them have moved.</p>",
+    "<p>Pinnacle is not named on the page and you cannot filter to it. So this tells you that a price is moving in the wider market, which is often a later signal than the Pinnacle move itself. There are no alerts and no record of results on the page.</p>",
+    "<p><strong>Pick it if:</strong> you want a quick, free read on which selections the whole market is backing.</p>",
+    "<h2>4. OddsPortal dropping odds</h2>",
+    "<p>A web page listing markets where a share of bookmakers have cut their price, across football, basketball, tennis, hockey and more. You can filter by time window and by the percentage of bookmakers that have dropped. Its stated purpose is to help you find bookmakers that have not yet reacted.</p>",
+    "<p>Again there is no Pinnacle filter, and it covers pre-match prices only. The page says there is no alert for dropping odds.</p>",
+    "<p><strong>Pick it if:</strong> you are hunting for a bookmaker that is slow to follow a move.</p>",
+    "<h2>5. Other free dropping odds pages</h2>",
+    "<p>I checked three more, looking for a free page with a Pinnacle filter, and did not find one. BetExplorer has a dropping odds page with a percentage threshold but no bookmaker picker. Arbworld compares the current Betfair Exchange price with the opening price, so it follows the exchange, not Pinnacle. OddsMath has a bookmaker filter, but Pinnacle was not in the list.</p>",
+    "<h2>6. Build your own with an odds API</h2>",
+    "<p>If you can code, an odds API gives you the raw prices. The Odds API lists Pinnacle among its bookmakers, with a note that the odds come from the public website and may be delayed. It has a free starter tier of 500 credits a month, and paid plans from $30 a month, which is also where historical odds start. SteamWatch itself is built on this feed.</p>",
+    "<p>SportsGameOdds also says it includes Pinnacle, with a free tier, paid plans from $99 a month, and historical data listed on its $299 plan.</p>",
+    "<p><strong>Pick it if:</strong> you want full control and are happy to build the storage, the charts and the alerts yourself.</p>",
+    "<h2>Which one should you use?</h2>",
+    "<ul>",
+    "<li>You bet football and want to see the Pinnacle move and whether moves like it have paid: SteamWatch.</li>",
+    "<li>You need the alert within seconds, or you bet tennis and basketball too: Pinnacle Odds Dropper.</li>",
+    "<li>You want to see what the wider market is doing, for free: Oddschecker or OddsPortal.</li>",
+    "<li>You want the data itself: The Odds API.</li>",
+    "</ul>",
+    "<p>Whichever you choose, a line move is information, not a tip. Read <a href='/blog/what-are-steam-moves-in-football-betting'>what steam moves are</a> and <a href='/blog/what-is-closing-line-value-in-football-betting'>what closing line value is</a> before you follow one.</p>"
+  ]
+}

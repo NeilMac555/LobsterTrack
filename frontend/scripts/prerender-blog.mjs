@@ -263,6 +263,18 @@ const POSTS = [
   },
 ];
 
+// Post whose copy lives in src/content/pinnacle-post.json (shared with posts.tsx).
+{
+  const p = JSON.parse(readFileSync(resolve(__dirname, '..', 'src', 'content', 'pinnacle-post.json'), 'utf-8'));
+  POSTS.push({
+    slug: p.slug, title: p.title, seoTitle: p.seoTitle, description: p.description,
+    author: p.author, datePublished: p.datePublished, faq: p.faq,
+    noscriptHtml: `<h1>${p.title}</h1>
+<p>By ${p.author}, ${p.dateFormatted}</p>
+${p.body.join('\n')}`,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Build JSON-LD blocks
 // ---------------------------------------------------------------------------
@@ -731,6 +743,46 @@ PAGES.push(
   },
 );
 
+// /pinnacle-line-moves: copy mirrors src/pages/PinnacleLineMovesPage.tsx.
+PAGES.push({
+  path: 'pinnacle-line-moves',
+  title: 'Pinnacle Line Movement Tracker for Football | SteamWatch',
+  description:
+    'Track Pinnacle line moves in football: opening and current prices, the biggest 48-hour moves, closing lines and a public record of what happened next.',
+  ogType: 'website',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Pinnacle Line Movement Tracker for Football',
+    description: 'How SteamWatch tracks Pinnacle line moves in football: 1X2, Asian Handicap and Totals prices recorded roughly every 15 minutes from open to kickoff.',
+    url: `${DOMAIN}/pinnacle-line-moves`,
+    publisher: { '@type': 'Organization', name: 'SteamWatch', url: DOMAIN },
+    about: ['Pinnacle odds', 'line movement', 'steam moves', 'football betting'],
+  },
+  noscriptHtml: `<h1>Pinnacle Line Movement Tracker</h1>
+<p>SteamWatch tracks Pinnacle line moves in football. It records Pinnacle's 1X2, Asian Handicap and Totals prices roughly every 15 minutes, from the opening price to kickoff, and shows which prices have moved most. It then keeps a public record of what happened after each move.</p>
+<h2>The biggest Pinnacle moves right now</h2>
+<p>{{HEADLINE}} The full live list is on <a href="/dropping-odds">Dropping Odds</a>.</p>
+<h2>What you can track</h2>
+<ul>
+  <li><a href="/">Live odds and biggest movers</a>: every tracked match with its current Pinnacle price and the largest moves of the last 48 hours.</li>
+  <li><a href="/dropping-odds">Dropping Odds</a>: the upcoming fixtures whose Pinnacle price has shortened most, with opening price, current price and the change in implied probability.</li>
+  <li>Match pages: the full open-to-kickoff price history for 1X2, Asian Handicap and Totals.</li>
+  <li><a href="/closing-lines">Closing Lines</a>: the Pinnacle closing price for every finished match, with the opening price beside it.</li>
+  <li><a href="/steam-results">Steam Results</a> and <a href="/drifters">Drifters</a>: every alerted move followed through to a result, with win rates and profit and loss.</li>
+</ul>
+<h2>Which competitions are covered</h2>
+<p>Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, Europa League, Conference League and the UEFA Nations League. SteamWatch covers football only.</p>
+<h2>How the tracking works</h2>
+<p>Prices come from Pinnacle through The Odds API. SteamWatch stores a snapshot roughly every 15 minutes, so a move shows up within about a quarter of an hour of happening. The closing line is the last snapshot before kickoff. On SteamWatch a steam move means a shift of 3 or more percentage points in implied probability on one outcome before kickoff.</p>
+<p>SteamWatch reports what moved and what happened next. It does not claim to know why a price moved.</p>
+<h2>What is free and what is Pro</h2>
+<p>Live odds, the biggest movers, Dropping Odds, Closing Lines and every match price history are free and need no account. <a href="/pro">SteamWatch Pro</a> costs €19.99 per month. It adds Telegram alerts for selected pre-kickoff moves, plus the full team rankings on Steam Results and Drifters and the research tools.</p>
+<h2>Who it is for, and who it is not for</h2>
+<p>SteamWatch suits football bettors who want to see where the Pinnacle price has gone before kickoff and judge moves against a tracked record. It is not the right tool if you need other sports, prices from many bookmakers side by side, or second-by-second updates.</p>
+<p>For a wider view of the options, read <a href="/blog/best-sites-for-tracking-pinnacle-line-moves">the best sites for tracking Pinnacle line moves</a>. Background reading: <a href="/blog/what-are-steam-moves-in-football-betting">what steam moves are</a> and <a href="/blog/how-to-read-closing-lines-in-football-betting">how to read closing lines</a>.</p>`,
+});
+
 // ---------------------------------------------------------------------------
 // Build-time headline figures for the static copy. Pulled from the live API
 // so each page carries one current number; each has a plain fallback so an
@@ -774,6 +826,10 @@ const HEADLINE = {};
   HEADLINE['tools/hedge-calculator'] = m
     ? `For example, as of ${today} the largest current move on the site is ${m.outcome_name} in ${m.home_team} v ${m.away_team}, from ${Number(m.opening_odds).toFixed(2)} at open to ${Number(m.current_odds).toFixed(2)} now; a bet taken at the opening price could be hedged at the current one.`
     : 'The live movers show where prices are moving.';
+  const mv = (await fetchJson('/api/biggest-movers?limit=1'))?.[0];
+  HEADLINE['pinnacle-line-moves'] = mv
+    ? `As of ${today}, the largest move on the site is ${esc(mv.outcome_name)} in ${esc(mv.home_team)} v ${esc(mv.away_team)} (${esc(mv.league_name)}), from ${Number(mv.opening_odds).toFixed(2)} at open to ${Number(mv.current_odds).toFixed(2)} now.`
+    : 'The live table shows the largest moves of the last 48 hours.';
   const cr = await fetchJson('/api/club-ratings');
   const top = cr?.teams?.find((t) => t.rank === 1);
   HEADLINE['tools/club-ratings'] = top
@@ -890,7 +946,7 @@ const NAV_HTML = `<header class="pr-header"><div class="pr-wrap pr-bar">
 </div></header>`;
 
 const FOOTER_HTML = `<footer class="pr-footer"><div class="pr-cols">
-<div><h4>Data</h4>${[['/', 'Live odds & biggest movers'], ['/steam-results', 'Steam Results'], ['/dropping-odds', 'Dropping Odds'], ['/steam-map', 'Team Steam Map'], ['/drifters', 'Drifters'], ['/closing-lines', 'Closing Lines'], ['/team-pnl', 'Team P/L'], ['/longshot-bias', 'Longshot Bias']].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
+<div><h4>Data</h4>${[['/', 'Live odds & biggest movers'], ['/steam-results', 'Steam Results'], ['/dropping-odds', 'Dropping Odds'], ['/pinnacle-line-moves', 'Pinnacle Line Moves'], ['/steam-map', 'Team Steam Map'], ['/drifters', 'Drifters'], ['/closing-lines', 'Closing Lines'], ['/team-pnl', 'Team P/L'], ['/longshot-bias', 'Longshot Bias']].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h4>Leagues</h4><a href="/league/premier-league">Premier League</a><a href="/league/championship">EFL Championship</a><a href="/league/la-liga">La Liga</a><a href="/league/bundesliga">Bundesliga</a><a href="/league/ligue-1">Ligue 1</a><a href="/league/serie-a">Serie A</a><a href="/league/champions-league">Champions League</a><a href="/league/europa-league">Europa League</a><a href="/league/conference-league">Conference League</a></div>
 <div><h4>Tools</h4>${TOOL_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h4>Blog</h4>${POSTS.map((p) => `<a href="/blog/${p.slug}">${esc(p.title)}</a>`).join('')}<a href="/blog">All posts</a></div>

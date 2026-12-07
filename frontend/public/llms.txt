@@ -25,6 +25,7 @@ SteamWatch accepts complete 1X2 books with finite decimal prices above 1.00 and 
 
 - [Live odds and biggest movers](https://www.steamwatch.io/): every tracked match with current prices, the biggest 48-hour moves, and selected pre-kickoff market moves.
 - [Dropping Odds](https://www.steamwatch.io/dropping-odds): the upcoming fixtures whose Pinnacle price shortened most in the last 48 hours, with opening price, current price and implied-probability change, server-rendered from the latest snapshot.
+- [Pinnacle Line Movement Tracker](https://www.steamwatch.io/pinnacle-line-moves): a plain-English summary of how SteamWatch tracks Pinnacle line moves in football, what is covered, what is free and what is Pro, and who it suits.
 - [League hubs](https://www.steamwatch.io/league/premier-league): one page per competition (premier-league, championship, la-liga, bundesliga, ligue-1, serie-a, champions-league, europa-league, conference-league) listing every match this season with closing 1X2 prices and a link to its price history.
 - [Steam Results](https://www.steamwatch.io/steam-results): every SteamWatch Pro steam alert tracked through to a result, with win rates, profit and loss and per-team rankings for the current season.
 - [Team Steam Map](https://www.steamwatch.io/steam-map): which clubs in the top five leagues the market keeps backing or opposing before kickoff, the return at the closing price, and the goals lines that keep moving. Pro.
@@ -50,6 +51,7 @@ SteamWatch accepts complete 1X2 books with finite decimal prices above 1.00 and 
 - [What is a drifter?](https://www.steamwatch.io/blog/what-is-a-drifter-in-football-betting): why odds lengthen before kickoff and how drift relates to steam.
 - [How to read closing lines](https://www.steamwatch.io/blog/how-to-read-closing-lines-in-football-betting): implied probability, open-to-close gaps and which markets to trust.
 - [Favourite-longshot bias in football: the data](https://www.steamwatch.io/blog/favourite-longshot-bias-in-football-betting): blind favourite, underdog and draw returns across 8,867 Pinnacle closes since 2021/22.
+- [Best sites for tracking Pinnacle line moves](https://www.steamwatch.io/blog/best-sites-for-tracking-pinnacle-line-moves): a comparison of the ways to follow Pinnacle price movement, including where SteamWatch is and is not the right pick.
 - [Blog index](https://www.steamwatch.io/blog): all posts, newest first.
 - [About](https://www.steamwatch.io/about): who runs SteamWatch (Neil Mac, betting analyst, 7,800+ tracked bets).
 

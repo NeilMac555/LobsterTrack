@@ -32,6 +32,7 @@ const SteamMapPage = lazy(() => import('./pages/SteamMapPage'));
 const InPlayJumpsPage = lazy(() => import('./pages/InPlayJumpsPage'));
 const LongshotBiasPage = lazy(() => import('./pages/LongshotBiasPage'));
 const ProDemoPage = lazy(() => import('./pages/ProDemoPage'));
+const PinnacleLineMovesPage = lazy(() => import('./pages/PinnacleLineMovesPage'));
 // ForecastPage is temporarily hidden (see the redirected route below).
 
 function App() {
@@ -50,6 +51,7 @@ function App() {
               <Route path="steam-results" element={<SteamResultsPage />} />
               <Route path="dropping-odds" element={<DroppingOddsPage />} />
               <Route path="dropping-odds/:league" element={<DroppingOddsPage />} />
+              <Route path="pinnacle-line-moves" element={<PinnacleLineMovesPage />} />
               <Route path="league/:slug" element={<LeaguePage />} />
               <Route path="goals-coming-soon" element={<Navigate to="/tools/rolling-xg" replace />} />
               <Route path="justice-table" element={<Navigate to="/tools/rolling-xg" replace />} />
