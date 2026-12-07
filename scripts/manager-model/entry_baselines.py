@@ -5,7 +5,7 @@ from statistics import mean
 DOMESTIC = {8, 82, 301, 384, 564}
 PROMOTED_OFFSET = 130
 ANNUAL_REVERSION = 0.10
-EUROPEAN_OFFSETS = {2: 100, 5: 50, 2286: 0}
+EUROPEAN_OFFSETS = {2: -40, 5: -120, 2286: -200}
 
 
 class EntryBaselines:

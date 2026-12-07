@@ -47,12 +47,25 @@ class EntryTests(unittest.TestCase):
         model.advance('2021-07-01 00:00:00')
         self.assertEqual(ratings[1], 1680)
         model.prepare(99, 5, '2021-07-01 00:00:00')
-        self.assertEqual(ratings[99], 1640)  # Pool mean 1590 plus UEL 50.
+        self.assertEqual(ratings[99], 1470)  # Pool mean 1590 minus UEL 120.
         ratings[99] = 1800
         model.prepare(99, 5, '2022-06-30 00:00:00')
         self.assertEqual(ratings[99], 1800)
         model.prepare(99, 5, '2022-07-01 00:00:00')
-        self.assertEqual(ratings[99], 1640)
+        self.assertEqual(ratings[99], 1470)
+
+    def test_all_external_tiers_start_and_return_below_pool(self):
+        for league, offset in {2: -40, 5: -120, 2286: -200}.items():
+            ratings = {}
+            model = EntryBaselines([season(2020, [1, 2])], ratings, '2022-12-01')
+            model.advance('2020-08-01 12:00:00')
+            ratings.update({1: 1700, 2: 1500})
+            model.prepare(99, league, '2020-08-02 12:00:00')
+            self.assertEqual(ratings[99], 1600 + offset)
+            ratings[99] = 1900
+            model.prepare(99, league, '2021-08-02 12:00:00')
+            self.assertEqual(ratings[99], 1600 + offset)
+            self.assertEqual(len([a for a in model.adjustments if a['team_id']==99]), 2)
 
     def test_award_uses_replayed_strengths_instead_of_frozen_gap(self):
         award = {'team_id': 1, 'field': [1, 2, 3], 'base': 80, 'elo_gap': -999,

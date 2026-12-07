@@ -30,7 +30,7 @@ for r in rows:
 print('PASS: rolling eligibility; 96 current managers; unique identities; score conservation; spell totals; fixture uniqueness; cutoff dates; checkpoints.')
 runpy.run_path(str(Path(__file__).with_name('enhance.py')))
 runpy.run_path(str(Path(__file__).with_name('trophy_ui.py')))
-assert g['report']['model_version']=='elo-relative-entry-half-trophies-v2'
+assert g['report']['model_version']=='elo-relative-entry-half-trophies-v3'
 eligible=[r for r in rows if r['eligible']]
 assert [r['rank'] for r in eligible]==list(range(1,len(eligible)+1))
 assert all(a['score']>=b['score'] for a,b in zip(eligible,eligible[1:]))

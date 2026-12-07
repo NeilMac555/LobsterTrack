@@ -1,0 +1,52 @@
+{
+  "snapshot_as_of": "2026-12-07 09:06:25",
+  "definition": "Mean squared error of pre-match expected score versus 1/win, 0.5/draw, 0/loss; not three-way Brier. Cross-tier uses active covered domestic rosters. Supplied priors; no independent holdout calibration.",
+  "metrics": {
+    "v2": {
+      "all": {
+        "n": 34107,
+        "score_mse": 0.16222704111994773,
+        "cross_n": 2497,
+        "cross_score_mse": 0.17911479872275274,
+        "cross_net_big5_elo": 8600.868516787925
+      },
+      "post2016": {
+        "n": 26534,
+        "score_mse": 0.16140467411542345,
+        "cross_n": 1976,
+        "cross_score_mse": 0.17592892431893709,
+        "cross_net_big5_elo": 6350.045314256123
+      },
+      "recent": {
+        "n": 6599,
+        "score_mse": 0.16502351322907485,
+        "cross_n": 563,
+        "cross_score_mse": 0.18628126408308127,
+        "cross_net_big5_elo": 1717.3283792238194
+      }
+    },
+    "v3": {
+      "all": {
+        "n": 34107,
+        "score_mse": 0.15890876017554303,
+        "cross_n": 2497,
+        "cross_score_mse": 0.14931613221381912,
+        "cross_net_big5_elo": 3000.974721211497
+      },
+      "post2016": {
+        "n": 26534,
+        "score_mse": 0.15809326786291006,
+        "cross_n": 1976,
+        "cross_score_mse": 0.1504404118922278,
+        "cross_net_big5_elo": 2393.8819879743196
+      },
+      "recent": {
+        "n": 6599,
+        "score_mse": 0.16182396239925992,
+        "cross_n": 563,
+        "cross_score_mse": 0.16379129771698303,
+        "cross_net_big5_elo": 709.0358463060685
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ apply=runpy.run_path(str(ROOT/'scripts/manager-model/trophy_model.py'))['apply_t
 class TrophyTests(unittest.TestCase):
  def test_published_composite_and_corrections(self):
   d=json.loads((ROOT/'backend/app/data/manager-ratings.json').read_text(encoding='utf-8'))
-  self.assertEqual(d['model_version'],'elo-relative-entry-half-trophies-v2')
+  self.assertEqual(d['model_version'],'elo-relative-entry-half-trophies-v3')
   eligible=[r for r in d['rows'] if r['eligible']]
   self.assertEqual([r['rank'] for r in eligible],list(range(1,len(eligible)+1)))
   for r in d['rows']:

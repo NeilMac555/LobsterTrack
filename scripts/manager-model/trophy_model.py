@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-VERSION = 'elo-relative-entry-half-trophies-v2'
+VERSION = 'elo-relative-entry-half-trophies-v3'
 BASE = {2:80,8:50,564:40,384:40,82:30,301:25,5:25,2286:10}
 
 def apply_trophies(report, root, ledger):
