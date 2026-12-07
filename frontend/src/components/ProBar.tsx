@@ -42,7 +42,7 @@ export default function ProBar({ placement }: { placement: Placement }) {
     ? hasRecord
       ? `Pro members get selected Pinnacle moves as Telegram alerts. Record so far: ${record.total_moves} settled alerts, ${signed(record.profit_units!, 2)} units, ${signed(record.roi_percent!, 1)}% ROI.`
       : 'Pro members get selected Pinnacle moves as Telegram alerts.'
-    : 'Form Lab, team rankings, rolling xG and model results. €19.99 a month.';
+    : 'Form Lab, team rankings, rolling xG and model results. €19.99 a month, or €149 a year.';
 
   return (
     <aside aria-label="SteamWatch Pro" className="my-5 flex flex-col gap-3 rounded-xl border border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 to-slate-800/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">

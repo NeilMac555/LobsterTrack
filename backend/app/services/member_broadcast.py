@@ -33,7 +33,7 @@ def _offer(code: str) -> list:
         "Hi,",
         "The free SteamWatch Telegram channel has closed. Steam alerts now go to a private channel for Pro members, "
         "and we're improving the alerts as well as delivering better insights there.",
-        "Pro is €19.99 a month and includes the alerts channel, the Match Predictor, Research Lab and Form Lab.",
+        "Pro is €19.99 a month, or €149 a year, and includes the alerts channel, the Match Predictor, Research Lab and Form Lab.",
         f"To mark the move, use code {code} at checkout for 50% off for life: {SITE}/pro",
         "Any questions, reply to this email or message me on X @NeilMac555.",
         "Neil",

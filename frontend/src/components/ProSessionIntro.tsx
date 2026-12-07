@@ -44,7 +44,7 @@ export default function ProSessionIntro() {
     <button type="button" aria-label="Dismiss Pro introduction" onClick={() => setVisible(false)} className="absolute right-2 top-2 h-10 w-10 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">×</button>
     <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">SteamWatch Pro</p>
     <h2 id="pro-intro-title" className="mt-2 pr-5 text-lg font-bold text-white">Go deeper with your football research.</h2>
-    <p className="mt-2 text-sm leading-relaxed text-slate-300">Full Form Lab, rolling xG, model prices and team rankings. €19.99 per month.</p>
+    <p className="mt-2 text-sm leading-relaxed text-slate-300">Full Form Lab, rolling xG, model prices and team rankings. €19.99 per month, or €149 a year.</p>
     <Link to="/pro" onClick={() => setVisible(false)} className="mt-4 inline-flex rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-300">Explore Pro →</Link>
   </aside>;
 }

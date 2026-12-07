@@ -349,7 +349,7 @@ const PAGES = [
   {
     path: 'pro', title: PRO.title, description: PRO.description,
     noscriptHtml: `<h1>SteamWatch Pro: football research membership</h1>
-<p>€19.99 per month. Monthly subscription, renewing automatically. Secure checkout with Stripe.</p>
+<p>€19.99 per month, or €149 per year. Renews automatically. Secure checkout with Stripe.</p>
 <h2>Spot the move. Build your view.</h2>
 <p>The market tells you what moved. Pro gives you the tools to investigate why. Bring team form, expected goals, historical results and model pricing into your football research.</p>
 <p><a href="/pro/demo">Try the free interactive Pro demo</a>: explore 12 research tools with real historical samples, no sign-up needed.</p>
@@ -372,7 +372,7 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
 <h2>Build your view</h2><ul><li>Form Lab</li><li>Rolling xG</li><li>Dixon–Coles model</li></ul>
 <h2>Go a little deeper</h2><ul><li>Team profit and loss</li><li>Club ratings</li><li>Manager ratings</li></ul>
 <p>Fixed historical samples captured on 22 October 2026, not live prices. Pro and free tools are labelled separately. Model prices are reconstructed using historical inputs, not original pre-match forecasts or a proven betting edge. Enable JavaScript to swipe through cards and try the sample controls.</p>
-<p><a href="/pro">Explore SteamWatch Pro</a>. €19.99 per month, renewing automatically.</p>`,
+<p><a href="/pro">Explore SteamWatch Pro</a>. €19.99 per month or €149 per year, renewing automatically.</p>`,
   },
   {
     path: 'steam-results',
@@ -777,7 +777,7 @@ PAGES.push({
 <p>Prices come from Pinnacle through The Odds API. SteamWatch stores a snapshot roughly every 15 minutes, so a move shows up within about a quarter of an hour of happening. The closing line is the last snapshot before kickoff. On SteamWatch a steam move means a shift of 3 or more percentage points in implied probability on one outcome before kickoff.</p>
 <p>SteamWatch reports what moved and what happened next. It does not claim to know why a price moved.</p>
 <h2>What is free and what is Pro</h2>
-<p>Live odds, the biggest movers, Dropping Odds, Closing Lines and every match price history are free and need no account. <a href="/pro">SteamWatch Pro</a> costs €19.99 per month. It adds Telegram alerts for selected pre-kickoff moves, plus the full team rankings on Steam Results and Drifters and the research tools.</p>
+<p>Live odds, the biggest movers, Dropping Odds, Closing Lines and every match price history are free and need no account. <a href="/pro">SteamWatch Pro</a> costs €19.99 per month, or €149 a year. It adds Telegram alerts for selected pre-kickoff moves, plus the full team rankings on Steam Results and Drifters and the research tools.</p>
 <h2>Who it is for, and who it is not for</h2>
 <p>SteamWatch suits football bettors who want to see where the Pinnacle price has gone before kickoff and judge moves against a tracked record. It is not the right tool if you need other sports, prices from many bookmakers side by side, or second-by-second updates.</p>
 <p>For a wider view of the options, read <a href="/blog/best-sites-for-tracking-pinnacle-line-moves">the best sites for tracking Pinnacle line moves</a>. Background reading: <a href="/blog/what-are-steam-moves-in-football-betting">what steam moves are</a> and <a href="/blog/how-to-read-closing-lines-in-football-betting">how to read closing lines</a>.</p>`,

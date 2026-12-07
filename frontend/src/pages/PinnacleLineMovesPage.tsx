@@ -126,7 +126,7 @@ export default function PinnacleLineMovesPage() {
       <h2 className={h2}>What is free and what is Pro</h2>
       <p className={p}>
         Live odds, the biggest movers, Dropping Odds, Closing Lines and every match price history are free and need
-        no account. <Link to="/pro" className={a}>SteamWatch Pro</Link> costs €19.99 per month. It adds Telegram
+        no account. <Link to="/pro" className={a}>SteamWatch Pro</Link> costs €19.99 per month, or €149 a year. It adds Telegram
         alerts for selected pre-kickoff moves, plus the full team rankings on Steam Results and Drifters and the
         research tools.
       </p>

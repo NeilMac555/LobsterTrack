@@ -167,7 +167,7 @@ export default function ProDemoPage() {
   }
   return <div className="pro-demo">
     <Helmet><title>Explore SteamWatch | Try Our Football Research Tools</title><meta name="description" content="Swipe through SteamWatch’s football research tools. Try steam records, drifters, favourite–longshot bias, Form Lab and the Dixon–Coles model. No sign-up needed." /><link rel="canonical" href="https://www.steamwatch.io/pro/demo" /></Helmet>
-    <header className="demo-intro"><div><h1>Find your next angle.</h1><p>Click through {slides.length} tools. Try the controls. Find what works for you.</p></div><div className="demo-membership"><Link className="demo-pro-button" to="/pro">Explore Pro <Arrow /></Link><span>€19.99 / month · renews automatically</span></div></header>
+    <header className="demo-intro"><div><h1>Find your next angle.</h1><p>Click through {slides.length} tools. Try the controls. Find what works for you.</p></div><div className="demo-membership"><Link className="demo-pro-button" to="/pro">Explore Pro <Arrow /></Link><span>€19.99 / month or €149 / year · renews automatically</span></div></header>
     <section className="demo-carousel" aria-label="Explore SteamWatch tools" aria-roledescription="carousel">
       <label className="demo-tool-picker"><span>Jump to a tool</span><select value={slide.id} onChange={event => select(slides.findIndex(item => item.id === event.target.value))}>{slides.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
       <div className="demo-slide-layout">

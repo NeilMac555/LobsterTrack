@@ -72,7 +72,7 @@ export default function HomeHero({ record, recordState, mover, moversState, isSu
           : <Link to="/pro" className="home-hero-primary">Get Pro alerts<Arrow /></Link>}
         <a href="#alert-record" className="home-hero-secondary">View results<Arrow /></a>
       </div>
-      {!isSubscribed && <p className="home-hero-offer">€19.99/month. <strong>STEAM50</strong> gives 50% off for life.</p>}
+      {!isSubscribed && <p className="home-hero-offer">€19.99/month or €149/year. <strong>STEAM50</strong> gives 50% off for life.</p>}
       <p className="home-hero-cadence">Built by SteamWatch. Our proprietary filters select the moves; Telegram brings them to you.</p>
       <p className="home-hero-disclaimer">Past results do not guarantee future returns.</p>
     </div>
