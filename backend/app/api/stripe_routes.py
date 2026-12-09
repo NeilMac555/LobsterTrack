@@ -1,3 +1,4 @@
+import re
 import stripe
 import structlog
 from datetime import datetime
@@ -18,10 +19,59 @@ class PublicCheckoutRequest(BaseModel):
     email: EmailStr
     manager_ratings: bool = False
     plan: Literal["monthly", "annual"] = "monthly"
+    ref: str | None = None
 
 
 class CheckoutRequest(BaseModel):
     plan: Literal["monthly", "annual"] = "monthly"
+    ref: str | None = None
+
+
+_AFFILIATE_REF = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")
+
+
+def _clean_ref(ref: str | None) -> str | None:
+    """An affiliate name from a ?ref= link, or None if it isn't a plain slug."""
+    if not ref:
+        return None
+    ref = ref.strip().lower()
+    return ref if _AFFILIATE_REF.match(ref) else None
+
+
+def _create_session_for_affiliate(session_kwargs: dict, ref: str | None):
+    """
+    Create the checkout session, tagged to an affiliate when there is one.
+
+    The affiliate's name is stored on the session and on the subscription
+    (metadata key `affiliate`), so their sales can be listed in Stripe.
+    If an active Stripe promotion code with the same name exists, it is
+    applied automatically; Stripe does not allow that together with the
+    "add promotion code" box, so the box is dropped for that checkout.
+    Anything going wrong with the affiliate part falls back to a normal
+    checkout: an affiliate link must never stop someone paying.
+    """
+    ref = _clean_ref(ref)
+    if not ref:
+        return stripe.checkout.Session.create(**session_kwargs)
+
+    tagged = dict(session_kwargs)
+    tagged["metadata"] = {"affiliate": ref}
+    tagged["subscription_data"] = {"metadata": {"affiliate": ref}}
+    try:
+        codes = stripe.PromotionCode.list(code=ref.upper(), active=True, limit=1).data
+        if codes:
+            with_code = dict(tagged)
+            with_code.pop("allow_promotion_codes", None)
+            with_code["discounts"] = [{"promotion_code": codes[0].id}]
+            try:
+                return stripe.checkout.Session.create(**with_code)
+            except stripe.InvalidRequestError as e:
+                # e.g. the code is for another product or this customer has used it
+                logger.warning("affiliate promo code not applied", ref=ref, error=str(e))
+        return stripe.checkout.Session.create(**tagged)
+    except Exception as e:
+        logger.warning("affiliate tagging failed, plain checkout", ref=ref, error=str(e))
+        return stripe.checkout.Session.create(**session_kwargs)
 
 
 def _price_for_plan(plan: str) -> str:
@@ -58,14 +108,14 @@ async def create_checkout_session(
         user.stripe_customer_id = customer.id
         db.commit()
 
-    session = stripe.checkout.Session.create(
+    session = _create_session_for_affiliate(dict(
         customer=user.stripe_customer_id,
         mode="subscription",
         line_items=[{"price": price_id, "quantity": 1}],
         success_url=f"{settings.frontend_url}/tools/match-predictor?checkout=success",
         cancel_url=f"{settings.frontend_url}/tools/match-predictor?checkout=cancel",
         allow_promotion_codes=True,
-    )
+    ), body.ref if body else None)
 
     return {"checkout_url": session.url}
 
@@ -113,7 +163,7 @@ async def create_public_checkout_session(
     else:
         session_kwargs["customer_email"] = email
 
-    session = stripe.checkout.Session.create(**session_kwargs)
+    session = _create_session_for_affiliate(session_kwargs, body.ref)
     return {"checkout_url": session.url}
 
 

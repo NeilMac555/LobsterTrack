@@ -61,6 +61,8 @@ export async function getMe(token: string): Promise<UserInfo> {
   return res.json();
 }
 
+import { getAffiliateRef } from '../utils/affiliate';
+
 export type ProPlan = 'monthly' | 'annual';
 
 /** Whether the yearly plan is switched on. False on any failure, so the
@@ -79,7 +81,7 @@ export async function createPublicCheckoutSession(email: string, plan: ProPlan =
   const res = await fetch(`${API_BASE}/stripe/create-public-checkout-session`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, plan }),
+    body: JSON.stringify({ email, plan, ref: getAffiliateRef() }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({ detail: 'Failed to start checkout' }));
@@ -92,7 +94,7 @@ export async function createCheckoutSession(token: string, plan: ProPlan = 'mont
   const res = await fetch(`${API_BASE}/stripe/create-checkout-session`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ plan }),
+    body: JSON.stringify({ plan, ref: getAffiliateRef() }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({ detail: 'Failed to create checkout' }));

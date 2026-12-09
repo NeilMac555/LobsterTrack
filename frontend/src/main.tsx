@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { captureAffiliateRef } from './utils/affiliate'
+
+captureAffiliateRef()
 
 // Prerendered head tags (title, description, canonical, OG...) exist so
 // crawlers that don't run JS get the right metadata. The app re-declares
