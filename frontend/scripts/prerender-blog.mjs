@@ -399,32 +399,6 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
 <p><a href="https://www.steamwatch.io/steam-results">Steam Results</a> · <a href="https://www.steamwatch.io/drifters">Drifters</a> · <a href="https://www.steamwatch.io">Back to SteamWatch</a></p>`,
   },
   {
-    path: 'tools/hedge-calculator',
-    title: 'Football Hedge Calculator | SteamWatch',
-    description:
-      'Work out the stake on the opposite side that locks in the same profit whichever way an open football bet settles, at decimal odds.',
-    ogType: 'website',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'Football Hedge Calculator',
-      url: `${DOMAIN}/tools/hedge-calculator`,
-      description:
-        'Calculate optimal hedge bet sizes for football wagers with real-time calculations',
-      applicationCategory: 'FinanceApplication',
-      operatingSystem: 'Web',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    },
-    noscriptHtml: `<h1>Hedge Calculator</h1>
-<p class="pr-lead">The Hedge Calculator works out how much to stake on the opposing outcome so that an open bet returns the same profit whichever way it settles. Enter the original stake and decimal price, then the current decimal price on the other side, and it returns the hedge stake, the total outlay and the guaranteed profit. You can also enter your own hedge amount to see the profit or loss on each outcome.</p>
-<h2>How the numbers are calculated</h2>
-<p>The equal-profit hedge stake is the original stake multiplied by the original price, divided by the current price of the opposing outcome. That makes the payout identical on both results. The guaranteed profit is that payout minus both stakes, and it is negative when the price has not moved far enough, which tells you the hedge would only reduce a loss rather than lock in a gain. Prices are decimal only. A three-way market cannot be fully covered with one bet, so the calculator treats the hedge as the direct opposite of the original selection.</p>
-<h2>When a hedge exists</h2>
-<p>A profitable hedge only exists once the price you took has shortened, which is the movement SteamWatch records on every match page. Hedging trades expected value for certainty: the second bet carries the bookmaker's margin, so a hedge placed at a fair price costs little, and one placed at a wide price costs more.</p>
-<h2>Related</h2>
-<p>The <a href="/tools/bet-calculator">Bet Calculator</a> handles returns on singles and accumulators, and the <a href="/">live movers</a> show where prices are moving right now.</p>`,
-  },
-  {
     path: 'about',
     title: 'About Neil Mac, Betting Analyst | SteamWatch',
     description:
@@ -687,28 +661,6 @@ PAGES.push(
 <p>The page reports observed prices only. It does not claim to know why a price moved. Match-level price histories are on each match page; the closing-line archive is at <a href="${DOMAIN}/closing-lines">Closing Lines</a>.</p>`,
   },
   {
-    path: 'tools/bet-calculator',
-    title: 'Bet Calculator: Singles to Accumulators | SteamWatch',
-    description:
-      'Free bet calculator for singles, doubles, trebles and accumulators. Enter fractional, decimal or American odds and a stake to see the return and profit.',
-    ogType: 'website',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'SteamWatch Bet Calculator',
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Web',
-      url: `${DOMAIN}/tools/bet-calculator`,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-      description: 'Calculates returns for singles, doubles, trebles and accumulators from fractional, decimal or American odds.',
-    },
-    noscriptHtml: `<h1>Bet Calculator</h1>
-<p>Work out the return and profit on a single, double, treble or accumulator. Enter each selection's odds in fractional, decimal or American format, set your stake, and the calculator shows the total return, the profit, and the combined odds.</p>
-<h2>How accumulator returns are calculated</h2>
-<p>Each selection's decimal odds are multiplied together to give the combined price, and the stake is multiplied by that combined price to give the return. Fractional odds convert to decimal by dividing the numerator by the denominator and adding 1 (5/2 is 3.50). Positive American odds convert as odds divided by 100 plus 1 (+150 is 2.50); negative American odds as 100 divided by the absolute value plus 1 (-200 is 1.50).</p>
-<p>Also on SteamWatch: the <a href="${DOMAIN}/tools/hedge-calculator">Hedge Calculator</a> for locking in a profit or limiting a loss on an open bet.</p>`,
-  },
-  {
     path: 'tools/research-lab',
     title: 'Research Lab: Football Results and Pinnacle Returns | SteamWatch',
     description: 'Explore the public English clubs in Europe report, then use Pro to ask club questions, check every fixture and follow future results.',
@@ -822,10 +774,6 @@ const HEADLINE = {};
   HEADLINE['tools/rolling-xg'] = teams?.teams?.length
     ? `${teams.teams.length} Premier League clubs have data this season${lastPt ? `, with matches through ${String(lastPt.match_date).slice(0, 10)} on record` : ''} as of ${today}.`
     : 'All five leagues are covered.';
-  const m = null; // hedge-calculator: no live example (Neil, 29 Sep 2026)
-  HEADLINE['tools/hedge-calculator'] = m
-    ? `For example, as of ${today} the largest current move on the site is ${m.outcome_name} in ${m.home_team} v ${m.away_team}, from ${Number(m.opening_odds).toFixed(2)} at open to ${Number(m.current_odds).toFixed(2)} now; a bet taken at the opening price could be hedged at the current one.`
-    : 'The live movers show where prices are moving.';
   const mv = (await fetchJson('/api/biggest-movers?limit=1'))?.[0];
   HEADLINE['pinnacle-line-moves'] = mv
     ? `As of ${today}, the largest move on the site is ${esc(mv.outcome_name)} in ${esc(mv.home_team)} v ${esc(mv.away_team)} (${esc(mv.league_name)}), from ${Number(mv.opening_odds).toFixed(2)} at open to ${Number(mv.current_odds).toFixed(2)} now.`
@@ -890,8 +838,6 @@ const NAV_LINKS = [
   ['/pro', 'SteamWatch Pro'],
 ];
 const TOOL_LINKS = [
-  ['/tools/bet-calculator', 'Bet Calculator'],
-  ['/tools/hedge-calculator', 'Hedging Calculator'],
   ['/tools/match-predictor', 'Match Model'],
   ['/tools/rolling-xg', 'Rolling xG'],
   ['/tools/form-lab', 'Form Lab'],

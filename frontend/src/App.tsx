@@ -10,8 +10,6 @@ import LeaguePage from './pages/LeaguePage';
 
 const ProPage = lazy(() => import('./pages/ProPage'));
 const MatchDetailPage = lazy(() => import('./pages/MatchDetailPage'));
-const HedgeCalculatorPage = lazy(() => import('./pages/HedgeCalculatorPage'));
-const BetCalculatorPage = lazy(() => import('./pages/BetCalculatorPage'));
 const MatchPredictorPage = lazy(() => import('./pages/MatchPredictorPage'));
 const SteamResultsPage = lazy(() => import('./pages/SteamResultsPage'));
 const DriftersPage = lazy(() => import('./pages/DriftersPage'));
@@ -70,8 +68,6 @@ function App() {
               <Route path="longshot-bias" element={<LongshotBiasPage />} />
               {/* Short-lived original URL for this page (renamed same day). */}
               <Route path="favs-dogs" element={<Navigate to="/longshot-bias" replace />} />
-              <Route path="tools/hedge-calculator" element={<HedgeCalculatorPage />} />
-              <Route path="tools/bet-calculator" element={<BetCalculatorPage />} />
               <Route path="tools/match-predictor" element={<MatchPredictorPage />} />
               <Route path="tools/rolling-xg" element={<RollingXGPage />} />
               <Route path="tools/form-lab" element={<FormLabPage />} />

@@ -41,8 +41,6 @@ SteamWatch accepts complete 1X2 books with finite decimal prices above 1.00 and 
 - [Form Lab](https://www.steamwatch.io/tools/form-lab): form tables by opponent strength, handicap cover rates, home and away splits and rolling xG.
 - [Club Ratings](https://www.steamwatch.io/tools/club-ratings): weekly strength ratings on one European scale for every club in the top five leagues and the UEFA competitions, published Mondays.
 - [Manager Ratings](https://www.steamwatch.io/tools/manager-ratings): managers ranked by the Elo rating points their clubs gained or lost while they were in charge, top five leagues since July 2016.
-- [Bet Calculator](https://www.steamwatch.io/tools/bet-calculator): returns on singles, doubles, trebles and accumulators in fractional, decimal or American odds.
-- [Hedge Calculator](https://www.steamwatch.io/tools/hedge-calculator): the stake needed on the opposite side to lock in a profit or cap a loss on an open bet.
 
 ## Blog
 

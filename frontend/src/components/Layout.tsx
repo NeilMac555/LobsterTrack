@@ -58,12 +58,6 @@ const tools: Array<{
   },
 ];
 
-// Calculators remain public and discoverable without crowding the main menu.
-const calculators = [
-  { name: 'Bet Calculator', path: '/tools/bet-calculator', icon: '🎫' },
-  { name: 'Hedging Calculator', path: '/tools/hedge-calculator', icon: '🧮' },
-];
-
 export default function Layout() {
   const location = useLocation();
   const { user, logout, manageSubscription, joinTelegram, isSubscribed } = useAuth();
@@ -748,7 +742,7 @@ export default function Layout() {
             </div>
             {[
               { title: 'Markets', links: [{ name: 'Live odds', path: '/' }, ...results] },
-              { title: 'Tools', links: [...tools.filter((t) => !t.external), ...calculators] },
+              { title: 'Tools', links: tools.filter((t) => !t.external) },
               { title: 'Leagues', links: leagues.map(([key, cfg]) => ({ name: cfg.name, path: leaguePath(key) })) },
               { title: 'SteamWatch', links: [
                 { name: 'Pro membership', path: '/pro' }, { name: 'Pro demo', path: '/pro/demo' },
