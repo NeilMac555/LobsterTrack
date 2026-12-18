@@ -3,7 +3,7 @@ import ProBar from '../components/ProBar';
 import { ClosingLinesGuide } from '../components/ResearchPageGuide';
 import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { format, startOfWeek, endOfWeek } from 'date-fns';
 import { getClosingLinesGrouped } from '../api';
 import type { MatchClosingLines } from '../types';
@@ -57,6 +57,16 @@ function fmtLine(v: number | null | undefined): string {
 }
 
 export default function ClosingLinesPage() {
+  const location = useLocation();
+  // Router links can change only the fragment without firing a native hashchange.
+  useEffect(() => {
+    if (location.hash !== '#clv-calculator') return;
+    const panel = document.getElementById('clv-calculator');
+    if (panel instanceof HTMLDetailsElement) {
+      panel.open = true;
+      panel.scrollIntoView();
+    }
+  }, [location]);
   const { format: oddsFormat } = useOddsFormat();
   const { mode: timeMode } = useTimePreference();
   const [searchParams, setSearchParams] = useSearchParams();

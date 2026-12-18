@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 const examples = [
   ['Above close', '3.60', '3.38'],
@@ -13,21 +13,9 @@ function decimal(text: string) {
 }
 
 export function ClvCalculator() {
-  const panel = useRef<HTMLDetailsElement>(null);
   const first = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState(examples[0].slice(1));
   const [example, setExample] = useState(0);
-  useEffect(() => {
-    function reveal() {
-      if (location.hash === '#clv-calculator' && panel.current) {
-        panel.current.open = true;
-        panel.current.scrollIntoView();
-      }
-    }
-    reveal();
-    window.addEventListener('hashchange', reveal);
-    return () => window.removeEventListener('hashchange', reveal);
-  }, []);
   const [taken, close] = values.map(decimal);
   const value = taken && close ? 100 * (taken - close) / close : null;
   const magnitude = Math.abs(value ?? 0);
@@ -37,7 +25,7 @@ export function ClvCalculator() {
   const display = value === null ? '—' : (value > 0 ? '+' : value < 0 ? '−' : '') +
     (magnitude > 0 && magnitude < 0.005 ? '<0.01' : magnitude.toFixed(2)) + '%';
   const button = 'rounded-md border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-cyan-300';
-  return <details id="clv-calculator" ref={panel} className="mb-4 scroll-mt-32 overflow-hidden rounded-xl border border-slate-700 bg-slate-800 text-sm text-slate-300">
+  return <details id="clv-calculator" className="mb-4 scroll-mt-32 overflow-hidden rounded-xl border border-slate-700 bg-slate-800 text-sm text-slate-300">
     <summary className="cursor-pointer p-4 font-semibold text-cyan-300 focus-visible:outline-2 focus-visible:-outline-offset-4">CLV calculator · Did you beat the close?</summary>
     <p className="px-4 pb-4">The close is the last price we recorded at Pinnacle before kick-off. Enter the decimal odds you took and the closing odds for exactly the same bet. Higher odds pay more if you win.</p>
     <div className="grid border-y border-slate-700 md:grid-cols-2">

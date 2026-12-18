@@ -43,6 +43,7 @@ const tools: Array<{
   // Forecast Engine hidden from nav 2026-08-05 while the player-level
   // (top-scorer) work is in progress — route redirects to home. Re-add
   // this entry and the App.tsx route to bring it back.
+  { name: 'CLV Calculator', path: '/closing-lines#clv-calculator', icon: '%', isNew: true },
   { name: 'Match Model', path: '/tools/match-predictor', icon: '⚽' },
   { name: 'Form Lab', path: '/tools/form-lab', icon: 'FL' },
   { name: 'Research Lab', path: '/tools/research-lab', icon: 'RL', isNew: true },
@@ -221,7 +222,7 @@ export default function Layout() {
                 </button>
                   <div id="desktop-tools-links" hidden={!toolsOpen} className="absolute left-0 mt-3 w-64 bg-slate-800 border border-slate-700 rounded-md shadow-xl shadow-black/30 overflow-hidden z-50">
                     {tools.map((tool) => {
-                      const isActive = !tool.external && location.pathname === tool.path;
+                      const isActive = !tool.external && (location.pathname + location.hash === tool.path || location.pathname === tool.path);
                       const innerClasses = `flex items-center gap-2.5 px-3 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 ${
                         isActive
                           ? 'bg-cyan-500/10 text-cyan-300'
@@ -673,7 +674,7 @@ export default function Layout() {
                 <p className="text-xs text-slate-400 font-medium mb-2 uppercase tracking-wider">Tools</p>
                 <div className="space-y-1">
                   {tools.map((tool) => {
-                    const isActive = !tool.external && location.pathname === tool.path;
+                    const isActive = !tool.external && (location.pathname + location.hash === tool.path || location.pathname === tool.path);
                     const classes = `flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 ${
                       isActive
                         ? 'bg-blue-600/20 text-blue-400'
