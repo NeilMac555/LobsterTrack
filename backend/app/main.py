@@ -230,6 +230,8 @@ async def redirect_trailing_slash(request: Request, call_next):
 
 # Include API routes
 app.add_middleware(CanonicalHostMiddleware)
+from app.api.ai_referrals import router as ai_referral_router
+app.include_router(ai_referral_router, prefix="/api")
 app.include_router(legacy_router)
 app.include_router(router, prefix="/api")
 from app.api.manager_ratings import manager_ratings_router

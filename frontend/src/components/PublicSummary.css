@@ -1,3 +1,4 @@
+[data-public-summary] > div > details > summary { cursor: pointer; color: #75e4ed; margin-bottom: 1rem; font-size: .9rem; }
 .public-snapshot { margin: 1rem 0 1.5rem; padding: clamp(.85rem, 2vw, 1.3rem); border: 1px solid #334155; border-radius: .8rem; background: #172336; color: #e2e8f0; }
 .public-snapshot h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
 .public-snapshot p { color: #aab9cd; margin: .4rem 0 .9rem; max-width: 85ch; font-size: .86rem; }

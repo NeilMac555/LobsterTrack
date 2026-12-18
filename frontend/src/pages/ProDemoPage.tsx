@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { recordAI } from '../utils/aiReferral';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -153,6 +154,7 @@ const slides = [
 ];
 
 export default function ProDemoPage() {
+  useEffect(() => { recordAI('demo'); }, []);
   const [params, setParams] = useSearchParams();
   const index = Math.max(0, slides.findIndex(slide => slide.id === params.get('tool')));
   const slide = slides[index];

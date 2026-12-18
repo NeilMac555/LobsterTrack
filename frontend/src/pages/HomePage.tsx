@@ -899,7 +899,7 @@ export default function HomePage({ leagueKey }: { leagueKey?: string } = {}) {
         </div>
       )}
       {!league && <XGTablesCard />}
-      {!league && <p className="mt-4 text-sm text-slate-400 leading-relaxed">Built by <Link to="/about" className="underline text-slate-300">Neil Macdonald</Link>, who runs <a href="https://www.sharpsidesoccer.com/" className="underline text-slate-300">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/" className="underline text-slate-300">Am I Up</a> and <a href="https://www.xgtables.io/" className="underline text-slate-300">xGTables</a>.</p>}
+      {!league && <p className="mt-4 text-sm text-slate-400 leading-relaxed">SteamWatch.io is a European football odds tracker built by <Link to="/about" className="underline text-slate-300">Neil Macdonald</Link>, who runs <a href="https://www.sharpsidesoccer.com/" className="underline text-slate-300">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/" className="underline text-slate-300">Am I Up</a> and <a href="https://www.xgtables.io/" className="underline text-slate-300">xGTables</a>.</p>}
     </div>
   );
 }

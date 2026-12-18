@@ -3772,10 +3772,10 @@ async def get_closing_lines_grouped(
     if league:
         query = query.filter(ClosingLine.league == league)
 
-    # Get all closing lines ordered by kickoff
+    # Keep simultaneous kickoffs in stable order across archive pages.
     all_lines = (
         query
-        .order_by(desc(ClosingLine.kickoff_time))
+        .order_by(desc(ClosingLine.kickoff_time), ClosingLine.match_id)
         .all()
     )
 

@@ -4,7 +4,10 @@ import './index.css'
 import App from './App.tsx'
 import { captureAffiliateRef } from './utils/affiliate'
 
+import { recordAI } from './utils/aiReferral'
+
 captureAffiliateRef()
+recordAI('visit')
 
 // Prerendered head tags (title, description, canonical, OG...) exist so
 // crawlers that don't run JS get the right metadata. The app re-declares

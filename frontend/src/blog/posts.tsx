@@ -284,7 +284,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'What Is Closing Line Value (CLV) in Football Betting?',
     seoTitle: 'Closing Line Value (CLV) in Football Betting | SteamWatch',
     description:
-      'What closing line value is, how to calculate it in implied probability, why beating the close predicts long-term profit, and how to track it.',
+      'Calculate raw CLV and implied probability changes, compare identical football markets and understand the limits of closing odds.',
     author: 'Neil Macdonald',
     datePublished: '2026-08-15',
     dateFormatted: 'August 15, 2026',
@@ -303,23 +303,23 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         question: 'How do you calculate CLV?',
         answer:
-          'Convert both prices to implied probability (1 divided by decimal odds) and take the difference. Backing at 2.20 is a 45.5% implied price; a 2.00 close is 50%. You beat the close by 4.5 percentage points. Measuring in probability, not raw odds, keeps favourites and longshots comparable.',
+          'Raw CLV is (decimal odds taken ÷ closing odds − 1) × 100 for the same selection and line. Taking 2.20 against 2.00 gives +10%, equivalent here to a 4.55 percentage point increase in implied probability.',
       },
       {
         question: 'Is beating the closing line proof you are a winning bettor?',
         answer:
-          'Over a meaningful sample, yes — it is the best evidence available, and it shows up long before profit does. Results in small samples are mostly luck; CLV is not. A bettor who beats the close consistently is expected to win long-term even through losing runs, and a profitable bettor with consistently negative CLV is expected to give it back.',
+          'No. Beating the close is evidence of price quality, but bookmaker margin, commission and sampling uncertainty still matter.',
       },
     ],
     noscriptHtml: `<h1>What Is Closing Line Value (CLV) in Football Betting?</h1>
 <p>By Neil Macdonald — August 15, 2026</p>
-<p>Closing line value (CLV) is the difference between the odds you took and the final odds available just before kickoff — <a href="https://www.steamwatch.io/blog/how-to-read-closing-lines-in-football-betting">the closing line</a>. Back a team at 2.20 that closes at 2.00 and you beat the close. Do that consistently and you are almost certainly a long-term winner, whatever this month's results say.</p>
+<p>Closing line value (CLV) is the difference between the odds you took and the final odds available just before kickoff — <a href="https://www.steamwatch.io/blog/how-to-read-closing-lines-in-football-betting">the closing line</a>. Back a team at 2.20 that closes at 2.00 and you beat the close. The result of the match is a separate question.</p>
 <h2>Why the closing line is the benchmark</h2>
 <p>The closing line is the most informed price the market ever produces. By kickoff it has absorbed every bet, every confirmed team-news drop, and every model that fired. At a high-limit book like Pinnacle, the close is the sharpest single estimate of the true probabilities that exists anywhere.</p>
 <h2>How to calculate CLV</h2>
-<p>Convert both prices to implied probability (1 / decimal odds) and take the difference. 2.20 is 45.5%; a 2.00 close is 50%. You beat the close by 4.5 percentage points. Measure in probability, not raw odds, so favourites and longshots stay comparable.</p>
-<h2>Why CLV predicts profit</h2>
-<p>Short-term results are mostly luck. CLV is not. If your bets consistently beat the closing price, you are systematically buying probability for less than the market's final estimate of what it is worth — and over a large sample that edge must show up as profit. The reverse also holds: a hot streak with negative CLV is borrowed money.</p>
+<p>For the same selection and line, raw CLV = (odds taken ÷ closing odds − 1) × 100. Taking 2.20 against a 2.00 close gives +10%. In implied probability terms, 45.45% becomes 50%, a rise of 4.55 percentage points. These measures use different units.</p>
+<h2>What does CLV tell you?</h2>
+<p>Consistently getting better prices than the close is useful evidence of price quality. The closing price still includes bookmaker margin, and small advantages can disappear after commission. Positive raw CLV does not guarantee profit.</p>
 <h2>How to track it</h2>
 <p>Record the price you took and compare it to the close for every bet. SteamWatch records opening and closing Pinnacle prices for every tracked match across 1X2, Asian Handicap and Totals markets.</p>
 <p><a href="https://www.steamwatch.io/closing-lines">View Closing Lines on SteamWatch</a></p>`,

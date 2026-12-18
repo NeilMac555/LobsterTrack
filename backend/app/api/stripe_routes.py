@@ -12,6 +12,7 @@ from app.models.database import get_db
 from app.models.user import User
 from app.models.subscription import Subscription
 from app.api.deps import require_user
+from app.api.ai_referrals import Entry
 from app.services.email_sender import email_sender
 
 
@@ -20,11 +21,13 @@ class PublicCheckoutRequest(BaseModel):
     manager_ratings: bool = False
     plan: Literal["monthly", "annual"] = "monthly"
     ref: str | None = None
+    ai: Entry | None = None
 
 
 class CheckoutRequest(BaseModel):
     plan: Literal["monthly", "annual"] = "monthly"
     ref: str | None = None
+    ai: Entry | None = None
 
 
 _AFFILIATE_REF = re.compile(r"^[a-z0-9][a-z0-9_-]{1,31}$")
@@ -38,7 +41,7 @@ def _clean_ref(ref: str | None) -> str | None:
     return ref if _AFFILIATE_REF.match(ref) else None
 
 
-def _create_session_for_affiliate(session_kwargs: dict, ref: str | None):
+def _create_session_for_affiliate(session_kwargs: dict, ref: str | None, ai: Entry | None = None):
     """
     Create the checkout session, tagged to an affiliate when there is one.
 
@@ -50,13 +53,16 @@ def _create_session_for_affiliate(session_kwargs: dict, ref: str | None):
     Anything going wrong with the affiliate part falls back to a normal
     checkout: an affiliate link must never stop someone paying.
     """
+    if ai:
+        attribution = {"ai_source": ai.source, "ai_landing": ai.landing}
+        session_kwargs = {**session_kwargs, "metadata": attribution, "subscription_data": {"metadata": attribution}}
     ref = _clean_ref(ref)
     if not ref:
         return stripe.checkout.Session.create(**session_kwargs)
 
     tagged = dict(session_kwargs)
-    tagged["metadata"] = {"affiliate": ref}
-    tagged["subscription_data"] = {"metadata": {"affiliate": ref}}
+    tagged["metadata"] = {**session_kwargs.get("metadata", {}), "affiliate": ref}
+    tagged["subscription_data"] = {"metadata": tagged["metadata"]}
     try:
         codes = stripe.PromotionCode.list(code=ref.upper(), active=True, limit=1).data
         if codes:
@@ -115,7 +121,7 @@ async def create_checkout_session(
         success_url=f"{settings.frontend_url}/tools/match-predictor?checkout=success",
         cancel_url=f"{settings.frontend_url}/tools/match-predictor?checkout=cancel",
         allow_promotion_codes=True,
-    ), body.ref if body else None)
+    ), body.ref if body else None, body.ai if body else None)
 
     return {"checkout_url": session.url}
 
@@ -163,7 +169,7 @@ async def create_public_checkout_session(
     else:
         session_kwargs["customer_email"] = email
 
-    session = _create_session_for_affiliate(session_kwargs, body.ref)
+    session = _create_session_for_affiliate(session_kwargs, body.ref, body.ai)
     return {"checkout_url": session.url}
 
 

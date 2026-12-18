@@ -5,7 +5,7 @@ from threading import Lock
 from time import monotonic
 from urllib.parse import quote
 
-from sqlalchemy import and_
+from sqlalchemy import and_, func
 from app.services.odds_quality import valid_snapshot_sql, valid_book_sql
 
 from app.api.routes import _season_label, _season_start, fav_dog_report, telegram_report
@@ -57,8 +57,23 @@ def latest_closes(db):
             rows.append((f'{close.home_team} vs {close.away_team}', '/match/' + quote(close.match_id, safe=''), [
                 close.kickoff_time.strftime('%d %b %Y %H:%M'), prices(opener.home_odds, opener.draw_odds, opener.away_odds),
                 prices(close.close_home, close.close_draw, close.close_away), close.captured_at.strftime('%d %b %H:%M:%S')]))
+    names = {
+        'soccer_epl': 'Premier League', 'soccer_efl_champ': 'Championship',
+        'soccer_italy_serie_a': 'Serie A', 'soccer_spain_la_liga': 'La Liga',
+        'soccer_france_ligue_one': 'Ligue 1', 'soccer_germany_bundesliga': 'Bundesliga',
+        'soccer_uefa_champs_league': 'Champions League', 'soccer_uefa_europa_league': 'Europa League',
+        'soccer_uefa_europa_conference_league': 'Conference League',
+    }
+    starts = db.query(c.league, c.market_type, func.min(c.kickoff_time)).filter(
+        c.league.in_(names), c.captured_at < c.kickoff_time, c.kickoff_time <= datetime.utcnow()
+    ).group_by(c.league, c.market_type).all()
+    dates = {(league, market): dt.strftime('%d %b %Y') for league, market, dt in starts}
+    coverage = table('First recorded fixture by market', 'UTC dates. Coverage can have gaps. Select a league to open its archive.',
+                     ['League', '1X2', 'Asian handicap', 'Goals'],
+                     [(name, '/closing-lines?league=' + key, [dates.get((key, market), '—') for market in MarketType])
+                      for key, name in names.items() if any((key, market) in dates for market in MarketType)])
     return table('Latest five Pinnacle closes', 'All competitions. First and final recorded pre-kickoff decimal prices, in home / draw / away order. Times in UTC.',
-                 ['Fixture', 'Kickoff', 'Opening 1X2', 'Closing 1X2', 'Close recorded'], rows)
+                 ['Fixture', 'Kickoff', 'Opening 1X2', 'Closing 1X2', 'Close recorded'], rows) + (f'<details><summary>How far back does each league go?</summary>{coverage}</details>' if starts else '')
 
 
 def profit_row(label, settled, wins, units, roi, through):

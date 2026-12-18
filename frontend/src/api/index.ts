@@ -173,10 +173,12 @@ export async function getClosingLines(params?: {
 }
 
 export async function getClosingLinesGrouped(params?: {
+  offset?: number;
   league?: string;
   limit?: number;
 }): Promise<MatchClosingLinesResponse> {
   const searchParams = new URLSearchParams();
+  if (params?.offset) searchParams.set("offset", String(params.offset));
   if (params?.league) searchParams.set('league', params.league);
   if (params?.limit) searchParams.set('limit', String(params.limit));
   const query = searchParams.toString();

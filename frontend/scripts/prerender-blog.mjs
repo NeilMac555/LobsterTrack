@@ -88,7 +88,7 @@ const POSTS = [
     title: 'What Is Closing Line Value (CLV) in Football Betting?',
     seoTitle: 'Closing Line Value (CLV) in Football Betting | SteamWatch',
     description:
-      'What closing line value is, how to calculate it in implied probability, why beating the close predicts long-term profit, and how to track it.',
+      'Calculate raw CLV and implied probability changes, compare identical football markets and understand the limits of closing odds.',
     author: 'Neil Macdonald',
     datePublished: '2026-08-15',
     faq: [
@@ -105,23 +105,23 @@ const POSTS = [
       {
         question: 'How do you calculate CLV?',
         answer:
-          'Convert both prices to implied probability (1 divided by decimal odds) and take the difference. Backing at 2.20 is a 45.5% implied price; a 2.00 close is 50%. You beat the close by 4.5 percentage points. Measuring in probability, not raw odds, keeps favourites and longshots comparable.',
+          'Raw CLV is (decimal odds taken ÷ closing odds − 1) × 100 for the same selection and line. Taking 2.20 against 2.00 gives +10%, equivalent here to a 4.55 percentage point increase in implied probability.',
       },
       {
         question: 'Is beating the closing line proof you are a winning bettor?',
         answer:
-          'Over a meaningful sample, yes — it is the best evidence available, and it shows up long before profit does. Results in small samples are mostly luck; CLV is not. A bettor who beats the close consistently is expected to win long-term even through losing runs, and a profitable bettor with consistently negative CLV is expected to give it back.',
+          'No. Beating the close is evidence of price quality, but bookmaker margin, commission and sampling uncertainty still matter.',
       },
     ],
     noscriptHtml: `<h1>What Is Closing Line Value (CLV) in Football Betting?</h1>
 <p>By Neil Macdonald — August 15, 2026</p>
-<p>Closing line value (CLV) is the difference between the odds you took and the final odds available just before kickoff — <a href="https://www.steamwatch.io/blog/how-to-read-closing-lines-in-football-betting">the closing line</a>. Back a team at 2.20 that closes at 2.00 and you beat the close. Do that consistently and you are almost certainly a long-term winner, whatever this month's results say.</p>
+<p>Closing line value (CLV) is the difference between the odds you took and the final odds available just before kickoff — <a href="https://www.steamwatch.io/blog/how-to-read-closing-lines-in-football-betting">the closing line</a>. Back a team at 2.20 that closes at 2.00 and you beat the close. The result of the match is a separate question.</p>
 <h2>Why the closing line is the benchmark</h2>
 <p>The closing line is the most informed price the market ever produces. By kickoff it has absorbed every bet, every confirmed team-news drop, and every model that fired. At a high-limit book like Pinnacle, the close is the sharpest single estimate of the true probabilities that exists anywhere.</p>
 <h2>How to calculate CLV</h2>
-<p>Convert both prices to implied probability (1 / decimal odds) and take the difference. 2.20 is 45.5%; a 2.00 close is 50%. You beat the close by 4.5 percentage points. Measure in probability, not raw odds, so favourites and longshots stay comparable.</p>
-<h2>Why CLV predicts profit</h2>
-<p>Short-term results are mostly luck. CLV is not. If your bets consistently beat the closing price, you are systematically buying probability for less than the market's final estimate of what it is worth — and over a large sample that edge must show up as profit. The reverse also holds: a hot streak with negative CLV is borrowed money.</p>
+<p>For the same selection and line, raw CLV = (odds taken ÷ closing odds − 1) × 100. Taking 2.20 against a 2.00 close gives +10%. In implied probability terms, 45.45% becomes 50%, a rise of 4.55 percentage points. These measures use different units.</p>
+<h2>What does CLV tell you?</h2>
+<p>Consistently getting better prices than the close is useful evidence of price quality. The closing price still includes bookmaker margin, and small advantages can disappear after commission. Positive raw CLV does not guarantee profit.</p>
 <h2>How to track it</h2>
 <p>Record the price you took and compare it to the close for every bet. SteamWatch records opening and closing Pinnacle prices for every tracked match across 1X2, Asian Handicap and Totals markets.</p>
 <p><a href="https://www.steamwatch.io/closing-lines">View Closing Lines on SteamWatch</a></p>`,
@@ -405,19 +405,19 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
   },
   {
     path: 'about',
-    title: 'About Neil Mac, Betting Analyst | SteamWatch',
+    title: 'Neil Macdonald | Founder of SteamWatch.io',
     description:
       "Neil Mac is a football betting analyst with 20+ years' experience and 7,800+ tracked bets. He built SteamWatch to track steam moves and closing lines.",
     ogType: 'website',
     jsonLd: OWNERSHIP,
-    noscriptHtml: `<h1>About Neil Mac — Football Betting Analyst & SteamWatch Founder</h1>
+    noscriptHtml: `<h1>Neil Macdonald (Neil Mac) — founder of SteamWatch.io, a European football odds tracker</h1>
 <p>Neil Mac is a professional football betting analyst with over 20 years of experience in sports betting markets. He has worked with Paddy Power, Oddschecker, and Covers.com.</p>
-<h2>Track Record</h2>
-<p>7,800+ bets tracked, +464 units profit, 4%+ ROI. All results independently tracked and publicly verifiable.</p>
+<h2>Neil’s personal betting record</h2>
+<p>7,800+ bets tracked, +464 units profit, 4%+ ROI. These are Neil’s personal bets. See the separate <a href="/steam-results">SteamWatch alert record</a>, <a href="/football-odds-alerts">Telegram alerts</a> and <a href="/pro">Pro membership</a>.</p>
 <h2>What is SteamWatch?</h2>
 <p>SteamWatch tracks sharp money movement across major European football betting markets using Pinnacle odds data updated at varying intervals. Features include Biggest Movers, Syndicate Moves with Telegram alerts, Steam Results with P/L tracking, Closing Line Analysis, Rolling xG, and a Dixon-Coles Match Prediction Model.</p>
 <h2>Other projects</h2>
-<p>SteamWatch is built by <a href="/about">Neil Macdonald (Neil Mac)</a>, who runs <a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/">Am I Up</a> and <a href="https://www.xgtables.io/">xGTables</a>.</p>
+<p>SteamWatch.io is a European football odds tracker built by <a href="/about">Neil Macdonald (Neil Mac)</a>, who runs <a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/">Am I Up</a> and <a href="https://www.xgtables.io/">xGTables</a>.</p>
 <h2>Find Neil Mac</h2>
 <ul>
 <li><a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer (Substack)</a></li>
@@ -1040,7 +1040,7 @@ writePage('', renderPage({
     ],
   }),
   contentHtml: `<h1>Follow Pinnacle moves. Get alerts on Telegram.</h1>
-<p class="pr-meta">SteamWatch is built by <a href="/about">Neil Macdonald (Neil Mac)</a>, who runs <a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/">Am I Up</a> and <a href="https://www.xgtables.io/">xGTables</a>.</p>
+<p class="pr-meta">SteamWatch.io is a European football odds tracker built by <a href="/about">Neil Macdonald (Neil Mac)</a>, who runs <a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/">Am I Up</a> and <a href="https://www.xgtables.io/">xGTables</a>.</p>
 <p class="pr-lead">SteamWatch records Pinnacle football odds at varying intervals across Europe's major leagues, flags the significant pre-kickoff moves, and keeps a public record of how those moves performed.</p>
 <h2>What is on the site</h2>
 <ul>

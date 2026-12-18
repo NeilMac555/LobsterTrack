@@ -62,6 +62,9 @@ export default function ClosingLinesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const league = searchParams.get('league') || '';
 
+  const rawPage = Number(searchParams.get('page'));
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 10000 ? rawPage : 1;
+  const offset = (page - 1) * FETCH_LIMIT;
   const [matches, setMatches] = useState<MatchClosingLines[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -73,7 +76,7 @@ export default function ClosingLinesPage() {
     let alive = true;
     setLoading(true);
     setError(null);
-    const refresh = () => getClosingLinesGrouped({ league: league || undefined, limit: FETCH_LIMIT })
+    const refresh = () => getClosingLinesGrouped({ league: league || undefined, limit: FETCH_LIMIT, offset })
       .then((res) => {
         if (!alive) return;
         setMatches(res.matches);
@@ -88,7 +91,7 @@ export default function ClosingLinesPage() {
       alive = false;
       window.clearInterval(timer);
     };
-  }, [league]);
+  }, [league, offset]);
 
   const weeks = useMemo(() => groupByWeek(matches, timeMode), [matches, timeMode]);
 
@@ -146,7 +149,7 @@ export default function ClosingLinesPage() {
       </div>
 
       <ClosingLinesGuide />
-      {!league && <PublicSummary page="closing-lines" />}
+      {!league && page === 1 && <PublicSummary page="closing-lines" />}
       <SharpSideSoccerContextLink placement="closing-lines" />
       <ProBar placement="closing-lines" />
       {/* Free for everyone since 2026-08-23 (Neil: "closing lines doesn't
@@ -364,11 +367,12 @@ export default function ClosingLinesPage() {
             );
           })}
 
-          {/* Tip about the FETCH_LIMIT cap */}
-          {!loading && total > matches.length && (
-            <p className="text-[10px] font-mono uppercase tracking-wider text-slate-500 text-center mt-4">
-              Showing {matches.length} of {total.toLocaleString()} matches · filter by league to drill in
-            </p>
+          {!loading && (page > 1 || total > matches.length) && (
+            <nav aria-label="Archive pages" className="flex flex-wrap justify-center gap-5 py-5 text-sm text-cyan-300">
+              {page > 1 && <Link to={'?' + new URLSearchParams({ league, page: String(page - 1) })}>← Newer matches</Link>}
+              <span className="text-slate-400">Page {page} · {total.toLocaleString()} matches</span>
+              {offset + matches.length < total && <Link to={'?' + new URLSearchParams({ league, page: String(page + 1) })}>Older matches →</Link>}
+            </nav>
           )}
         </div>
 

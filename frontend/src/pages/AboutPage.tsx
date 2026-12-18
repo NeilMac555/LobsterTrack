@@ -7,16 +7,16 @@ export default function AboutPage() {
     <div className="max-w-3xl mx-auto">
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(ownership)}</script>
-        <title>About Neil Mac, Betting Analyst | SteamWatch</title>
+        <title>Neil Macdonald | Founder of SteamWatch.io</title>
         <meta name="description" content="Neil Mac is a football betting analyst with 20+ years' experience and 7,800+ tracked bets. He built SteamWatch to track steam moves and closing lines." />
-        <meta property="og:title" content="About Neil Mac, Betting Analyst | SteamWatch" />
+        <meta property="og:title" content="Neil Macdonald | Founder of SteamWatch.io" />
         <meta property="og:description" content="Neil Mac is a football betting analyst with 20+ years' experience and 7,800+ tracked bets. He built SteamWatch to track steam moves and closing lines." />
         <meta property="og:url" content="https://www.steamwatch.io/about" />
         <link rel="canonical" href="https://www.steamwatch.io/about" />
       </Helmet>
 
-      <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">About Neil Mac</h1>
-      <p className="text-slate-400 text-sm mb-10">Football Betting Analyst &amp; SteamWatch Founder</p>
+      <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">Neil Macdonald (Neil Mac)</h1>
+      <p className="text-slate-400 text-sm mb-10">Football betting analyst and founder of SteamWatch.io, a European football odds tracker</p>
 
       {/* Who I Am */}
       <section className="mb-10">
@@ -40,7 +40,7 @@ export default function AboutPage() {
 
       {/* Track Record */}
       <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-4">Track Record</h2>
+        <h2 className="text-xl font-bold text-white mb-4">Neil’s personal betting record</h2>
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
           <div className="bg-slate-800/60 rounded-xl border border-slate-700/50 p-4 text-center">
             <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400">7,800+</p>
@@ -56,9 +56,7 @@ export default function AboutPage() {
           </div>
         </div>
         <p className="text-slate-400 text-sm leading-relaxed">
-          All results independently tracked and publicly verifiable. Long-term profitability
-          built on disciplined staking, closing line value, and a systematic approach to
-          identifying market inefficiencies.
+          These figures cover my personal bets. SteamWatch tracks its <a href="/steam-results" className="text-cyan-300 underline">Telegram alert results</a> separately. See <a href="/football-odds-alerts" className="text-cyan-300 underline">how alerts work</a> and <a href="/pro" className="text-cyan-300 underline">Pro membership</a>.
         </p>
       </section>
 

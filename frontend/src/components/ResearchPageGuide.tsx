@@ -11,8 +11,17 @@ export function ClosingLinesGuide() {
       <p className="mt-2">The close is SteamWatch’s last recorded Pinnacle quote before the scheduled kickoff, sourced through The Odds API. It is a captured snapshot, not a guarantee of the final tradable tick. Missing markets stay blank; a missing Pinnacle close is not replaced with another bookmaker.</p>
     </details>
     <details className={details}>
-      <summary className={summary}>How do I compare my bet with the close?</summary>
-      <p className="mt-2">Compare the same selection and line. Taking 2.20 when the same selection closes at 2.00 gives a 10% price advantage: (2.20 / 2.00 − 1) × 100. That is raw-price CLV, not realised profit or a margin-free estimate of value. An Over 2.5 bet cannot be compared directly with an Over 3.0 price.</p>
+      <summary className={summary}>Did you beat the close? Worked CLV examples</summary>
+      <p className="mt-3">For the same selection and line, raw closing line value (CLV) = (decimal odds taken ÷ closing odds − 1) × 100. Positive means you got a bigger price. Use decimal odds even if you normally display US odds.</p>
+      <p className="mt-3"><a className={link} href="/match/e13b3fcbc90c658c72551d15ac24dbff">Lazio v Roma, 13 December 2026</a> · Lazio closed at 3.38. The bets below are illustrative.</p>
+      <ul className="my-3 space-y-2 font-mono">
+        <li><strong className="text-emerald-400">+6.51%</strong> · Took 3.60 → (3.60 ÷ 3.38 − 1) × 100</li>
+        <li><strong className="text-red-400">−5.33%</strong> · Took 3.20 → (3.20 ÷ 3.38 − 1) × 100</li>
+      </ul>
+      <p>Lazio won, so both bets paid out. Only the first beat the close. This comparison includes bookmaker margin and cannot tell you your expected profit.</p>
+      <p className="mt-3"><strong>Asian handicap.</strong> Lazio +0.25 closed at 1.99. Taking 2.05 on the same handicap gives +3.02% raw CLV. A price for Lazio +0.5 settles differently.</p>
+      <p className="mt-3"><strong>Goal totals.</strong> Over 3.0 closed at 1.96. If you took Over 2.5, look for the closing price for Over 2.5. With exactly three goals your bet wins and Over 3.0 pushes. If the matching price is missing, leave CLV blank.</p>
+      <p className="mt-3">Browse <a className={link} href="/closing-lines?league=soccer_italy_serie_a">Serie A</a> · <a className={link} href="/closing-lines?league=soccer_epl">Premier League</a> · <a className={link} href="/closing-lines?league=soccer_uefa_champs_league">Champions League</a></p>
       <p className="mt-2"><a className={link} href="/blog/what-is-closing-line-value-in-football-betting">Understand closing line value</a> · <a className={link} href="/dropping-odds">See today’s dropping odds</a></p>
     </details>
   </section>;
