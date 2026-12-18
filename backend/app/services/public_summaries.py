@@ -73,7 +73,7 @@ def steam_summary(db):
     start = _season_start()
     alerts = telegram_report(db, limit=0)
     return table('Pro Telegram alert record',
-                 f'Every steam alert sent to SteamWatch Pro members on Telegram from {alert_record_start(start):%d %b %Y}, all competitions, at the recorded odds and date sent. From 1 Dec 2026 alerts use the best observed comparison price or Pinnacle fallback; earlier alerts retain Pinnacle prices. From 1 Dec 2026, alert stakes vary between 1u and 2u; P/L uses each alert’s recorded stake. Historical stakes remain 1u. ROI uses total settled units staked. P/L is before commission.',
+                 f'All competitions from {alert_record_start(start):%d %b %Y} · {alerts.total_staked_units or 0:g}u staked on settled alerts · before commission.',
                  PROFIT_COLUMNS, [
                      profit_row('Pro Telegram alerts', alerts.total_moves, alerts.total_wins, alerts.profit_units,
                                 alerts.roi_percent, alerts.profit_history[-1].date if alerts.profit_history else None)])

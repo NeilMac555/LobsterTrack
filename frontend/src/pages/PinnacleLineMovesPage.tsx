@@ -50,7 +50,7 @@ export default function PinnacleLineMovesPage() {
       <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3">Pinnacle Line Movement Tracker</h1>
       <p className={p}>
         SteamWatch tracks Pinnacle line moves in football. It records Pinnacle's 1X2, Asian Handicap and
-        Totals prices roughly every 15 minutes, from the opening price to kickoff, and shows which prices
+        Totals prices at varying intervals, from the opening price to kickoff, and shows which prices
         have moved most. It then keeps a public record of what happened after each move.
       </p>
 
@@ -114,8 +114,7 @@ export default function PinnacleLineMovesPage() {
 
       <h2 className={h2}>How the tracking works</h2>
       <p className={p}>
-        Prices come from Pinnacle through The Odds API. SteamWatch stores a snapshot roughly every 15 minutes, so a
-        move shows up within about a quarter of an hour of happening. The closing line is the last snapshot before
+        Prices come from Pinnacle through The Odds API. Checks can become more frequent near kick-off. Timing varies by market and feed availability. The closing line is the last snapshot before
         kickoff. On SteamWatch a steam move means a shift of 3 or more percentage points in implied probability on
         one outcome before kickoff.
       </p>
@@ -139,7 +138,7 @@ export default function PinnacleLineMovesPage() {
       </p>
       <p className={p}>
         For a wider view of the options, read{' '}
-        <Link to="/blog/best-sites-for-tracking-pinnacle-line-moves" className={a}>the best sites for tracking Pinnacle line moves</Link>.
+        <Link to="/compare/pinnacle-odds-dropper" className={a}>SteamWatch vs Pinnacle Odds Dropper</Link> or <Link to="/blog/best-sites-for-tracking-pinnacle-line-moves" className={a}>the best sites for tracking Pinnacle line moves</Link>.
         Background reading: <Link to="/blog/what-are-steam-moves-in-football-betting" className={a}>what steam moves are</Link> and{' '}
         <Link to="/blog/how-to-read-closing-lines-in-football-betting" className={a}>how to read closing lines</Link>.
       </p>

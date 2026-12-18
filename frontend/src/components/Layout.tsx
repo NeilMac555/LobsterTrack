@@ -768,7 +768,7 @@ export default function Layout() {
             ))}
           </div>
           <div className="mt-8 pt-5 border-t border-slate-700/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
-            <p>{isProDemoPage ? 'Historical demo · Decimal odds · No live prices' : 'Pinnacle odds via The Odds API · Updates every 15 minutes'}</p>
+            <p>{isProDemoPage ? 'Historical demo · Decimal odds · No live prices' : 'Pinnacle odds via The Odds API · Checks vary by market and time to kick-off'}</p>
             <p>For readers aged 18 and over. Please bet responsibly.</p>
           </div>
         </div>

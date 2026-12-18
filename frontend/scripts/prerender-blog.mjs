@@ -345,11 +345,17 @@ try {
 } finally {
   await renderer.close();
 }
+const guides = JSON.parse(readFileSync(new URL('../src/content/alert-guides.json', import.meta.url), 'utf8'));
 const PAGES = [
+  ...[guides.comparison, guides.alerts].map(({path, title, description, html}) => ({
+    path, title, description, noscriptHtml: `<h1>${title.split(' | ')[0]}</h1>${html}`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: `${DOMAIN}/${path}` },
+  })),
   {
     path: 'pro', title: PRO.title, description: PRO.description,
     noscriptHtml: `<h1>SteamWatch Pro: football research membership</h1>
 <p>€19.99 per month, or €149 per year. Renews automatically. Secure checkout with Stripe.</p>
+<p><a href="/football-odds-alerts">How Telegram alerts work</a> · <a href="/compare/pinnacle-odds-dropper">SteamWatch vs Pinnacle Odds Dropper</a></p>
 <h2>Spot the move. Build your view.</h2>
 <p>The market tells you what moved. Pro gives you the tools to investigate why. Bring team form, expected goals, historical results and model pricing into your football research.</p>
 <p><a href="/pro/demo">Try the free interactive Pro demo</a>: explore 12 research tools with real historical samples, no sign-up needed.</p>
@@ -378,23 +384,22 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
     path: 'steam-results',
     title: 'Football Steam Move Results and ROI | SteamWatch',
     description:
-      'The full record of SteamWatch Pro steam alerts on football: every alert, the Pinnacle price when it fired, the result, win rate and P/L.',
+      'The full record of SteamWatch Pro steam alerts on football: recorded prices, stakes, results, win rate and P/L before commission.',
     ogType: 'website',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Dataset',
       name: 'SteamWatch Football Steam Move Results',
       description:
-        'The full record of SteamWatch Pro steam alerts on football: every alert, the Pinnacle price when it fired, the result, win rate and P/L',
+        'The full record of SteamWatch Pro steam alerts on football: recorded prices, stakes, results, win rate and P/L before commission',
       url: `${DOMAIN}/steam-results`,
-      temporalCoverage: '2025/..',
+      temporalCoverage: '2026-09-01/..',
       creator: { '@type': 'Organization', name: 'SteamWatch', url: DOMAIN },
       keywords: ['steam moves', 'sharp money', 'football betting', 'line movement'],
     },
     noscriptHtml: `<h1>Steam Results</h1>
 <div data-public-summary="steam-results"><!--live-public-summary--></div>
-<p>Every steam alert sent to SteamWatch Pro members on Telegram since 1 September, followed through to the result. Each alert is logged at the price when it fired.</p>
-<p>Alerts up to 30 November are 1 unit at the Pinnacle price. From 1 December stakes are 1 or 2 units, at the best bookmaker price recorded when the alert fired. Home, away and draw alerts all count. Alerts on matches still to finish are added once the result is in. Past results are no guarantee of future results.</p>
+<h2>How we calculate alert P/L</h2>${guides.method}
 <p>The interactive table refreshes every minute, with league and last-30-day filters. Pro members also get team rankings.</p>
 <p><a href="https://www.steamwatch.io/steam-results">Steam Results</a> · <a href="https://www.steamwatch.io/drifters">Drifters</a> · <a href="https://www.steamwatch.io">Back to SteamWatch</a></p>`,
   },
@@ -410,7 +415,7 @@ ${PRO.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}`,
 <h2>Track Record</h2>
 <p>7,800+ bets tracked, +464 units profit, 4%+ ROI. All results independently tracked and publicly verifiable.</p>
 <h2>What is SteamWatch?</h2>
-<p>SteamWatch tracks sharp money movement across major European football betting markets using Pinnacle odds data updated every 15 minutes. Features include Biggest Movers, Syndicate Moves with Telegram alerts, Steam Results with P/L tracking, Closing Line Analysis, Rolling xG, and a Dixon-Coles Match Prediction Model.</p>
+<p>SteamWatch tracks sharp money movement across major European football betting markets using Pinnacle odds data updated at varying intervals. Features include Biggest Movers, Syndicate Moves with Telegram alerts, Steam Results with P/L tracking, Closing Line Analysis, Rolling xG, and a Dixon-Coles Match Prediction Model.</p>
 <h2>Other projects</h2>
 <p>SteamWatch is built by <a href="/about">Neil Macdonald (Neil Mac)</a>, who runs <a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/">Am I Up</a> and <a href="https://www.xgtables.io/">xGTables</a>.</p>
 <h2>Find Neil Mac</h2>
@@ -706,13 +711,13 @@ PAGES.push({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Pinnacle Line Movement Tracker for Football',
-    description: 'How SteamWatch tracks Pinnacle line moves in football: 1X2, Asian Handicap and Totals prices recorded roughly every 15 minutes from open to kickoff.',
+    description: 'How SteamWatch tracks Pinnacle line moves in football: 1X2, Asian Handicap and Totals prices recorded at varying intervals from open to kickoff.',
     url: `${DOMAIN}/pinnacle-line-moves`,
     publisher: { '@type': 'Organization', name: 'SteamWatch', url: DOMAIN },
     about: ['Pinnacle odds', 'line movement', 'steam moves', 'football betting'],
   },
   noscriptHtml: `<h1>Pinnacle Line Movement Tracker</h1>
-<p>SteamWatch tracks Pinnacle line moves in football. It records Pinnacle's 1X2, Asian Handicap and Totals prices roughly every 15 minutes, from the opening price to kickoff, and shows which prices have moved most. It then keeps a public record of what happened after each move.</p>
+<p>SteamWatch tracks Pinnacle line moves in football. It records Pinnacle's 1X2, Asian Handicap and Totals prices at varying intervals, from the opening price to kickoff, and shows which prices have moved most. It then keeps a public record of what happened after each move.</p>
 <h2>The biggest Pinnacle moves right now</h2>
 <p>{{HEADLINE}} The full live list is on <a href="/dropping-odds">Dropping Odds</a>.</p>
 <h2>What you can track</h2>
@@ -726,12 +731,13 @@ PAGES.push({
 <h2>Which competitions are covered</h2>
 <p>Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, Europa League, Conference League and the UEFA Nations League. SteamWatch covers football only.</p>
 <h2>How the tracking works</h2>
-<p>Prices come from Pinnacle through The Odds API. SteamWatch stores a snapshot roughly every 15 minutes, so a move shows up within about a quarter of an hour of happening. The closing line is the last snapshot before kickoff. On SteamWatch a steam move means a shift of 3 or more percentage points in implied probability on one outcome before kickoff.</p>
+<p>Prices come from Pinnacle through The Odds API. Checks can become more frequent near kick-off. Timing varies by market and feed availability. The closing line is the last snapshot before kickoff. On SteamWatch a steam move means a shift of 3 or more percentage points in implied probability on one outcome before kickoff.</p>
 <p>SteamWatch reports what moved and what happened next. It does not claim to know why a price moved.</p>
 <h2>What is free and what is Pro</h2>
 <p>Live odds, the biggest movers, Dropping Odds, Closing Lines and every match price history are free and need no account. <a href="/pro">SteamWatch Pro</a> costs €19.99 per month, or €149 a year. It adds Telegram alerts for selected pre-kickoff moves, plus the full team rankings on Steam Results and Drifters and the research tools.</p>
 <h2>Who it is for, and who it is not for</h2>
 <p>SteamWatch suits football bettors who want to see where the Pinnacle price has gone before kickoff and judge moves against a tracked record. It is not the right tool if you need other sports, prices from many bookmakers side by side, or second-by-second updates.</p>
+<p><a href="/football-odds-alerts">How Telegram alerts work</a> · <a href="/compare/pinnacle-odds-dropper">SteamWatch vs Pinnacle Odds Dropper</a></p>
 <p>For a wider view of the options, read <a href="/blog/best-sites-for-tracking-pinnacle-line-moves">the best sites for tracking Pinnacle line moves</a>. Background reading: <a href="/blog/what-are-steam-moves-in-football-betting">what steam moves are</a> and <a href="/blog/how-to-read-closing-lines-in-football-betting">how to read closing lines</a>.</p>`,
 });
 
@@ -897,7 +903,7 @@ const FOOTER_HTML = `<footer class="pr-footer"><div class="pr-cols">
 <div><h4>Tools</h4>${TOOL_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h4>Blog</h4>${POSTS.map((p) => `<a href="/blog/${p.slug}">${esc(p.title)}</a>`).join('')}<a href="/blog">All posts</a></div>
 <div><h4>SteamWatch</h4><a href="/pro">SteamWatch Pro membership</a><a href="/pro/demo">Pro demo</a><a href="/about">About Neil Mac</a><a href="/pro">Pro Telegram alerts</a><a href="https://x.com/Steamwatchio">@Steamwatchio on X</a></div>
-</div><p class="pr-note">Pinnacle odds via The Odds API · updated every 15 minutes</p></footer>`;
+</div><p class="pr-note">Pinnacle odds via The Odds API · updated at varying intervals</p></footer>`;
 
 // The Vite template, read once BEFORE the homepage overwrites dist/index.html.
 const template = readFileSync(resolve(DIST, 'index.html'), 'utf-8');
@@ -1025,17 +1031,17 @@ writePage('', renderPage({
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
         mainEntity: [
-          { '@type': 'Question', name: 'What is SteamWatch?', acceptedAnswer: { '@type': 'Answer', text: 'SteamWatch tracks the biggest odds moves in football betting markets and shows what happened next. It records Pinnacle odds roughly every 15 minutes across Europe\'s major leagues, highlights significant pre-kickoff price moves, and keeps a historical record of how those moves performed.' } },
+          { '@type': 'Question', name: 'What is SteamWatch?', acceptedAnswer: { '@type': 'Answer', text: 'SteamWatch tracks the biggest odds moves in football betting markets and shows what happened next. It records Pinnacle odds at varying intervals across Europe\'s major leagues, highlights significant pre-kickoff price moves, and keeps a historical record of how those moves performed.' } },
           { '@type': 'Question', name: 'What is a steam move in football betting?', acceptedAnswer: { '@type': 'Answer', text: 'A steam move is a sudden, significant shift in a betting line. On SteamWatch it means an implied-probability move of 3 or more percentage points on an outcome before kickoff. SteamWatch reports the move and its outcome; it does not claim to know why the market moved.' } },
           { '@type': 'Question', name: 'Is SteamWatch free?', acceptedAnswer: { '@type': 'Answer', text: 'The core is free: live odds and biggest movers, the closing line archive, team profit/loss records, the full Longshot Bias explorer, and bet and hedge calculators. SteamWatch Pro adds real-time steam alerts in a private Telegram channel, the Dixon-Coles match predictor, rolling xG tables, the historical steam results directory and full Drifter rankings.' } },
-          { '@type': 'Question', name: 'Which leagues does SteamWatch track?', acceptedAnswer: { '@type': 'Answer', text: 'Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, and the UEFA Champions League, Europa League, Conference League and Nations League, using Pinnacle odds updated roughly every 15 minutes.' } },
+          { '@type': 'Question', name: 'Which leagues does SteamWatch track?', acceptedAnswer: { '@type': 'Answer', text: 'Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, and the UEFA Champions League, Europa League, Conference League and Nations League, using Pinnacle odds updated at varying intervals.' } },
         ],
       },
     ],
   }),
   contentHtml: `<h1>Follow Pinnacle moves. Get alerts on Telegram.</h1>
 <p class="pr-meta">SteamWatch is built by <a href="/about">Neil Macdonald (Neil Mac)</a>, who runs <a href="https://www.sharpsidesoccer.com/">Sharp Side Soccer</a> with Will White and also builds <a href="https://amiup.io/">Am I Up</a> and <a href="https://www.xgtables.io/">xGTables</a>.</p>
-<p class="pr-lead">SteamWatch records Pinnacle football odds roughly every 15 minutes across Europe's major leagues, flags the significant pre-kickoff moves, and keeps a public record of how those moves performed.</p>
+<p class="pr-lead">SteamWatch records Pinnacle football odds at varying intervals across Europe's major leagues, flags the significant pre-kickoff moves, and keeps a public record of how those moves performed.</p>
 <h2>What is on the site</h2>
 <ul>
   <li><a href="/">Biggest movers</a>: the largest 1X2, Asian handicap and totals moves over the last 48 hours, with every tracked match's price history one click away.</li>

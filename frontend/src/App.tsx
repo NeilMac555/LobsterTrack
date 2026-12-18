@@ -8,6 +8,7 @@ import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import LeaguePage from './pages/LeaguePage';
 
+const AlertGuidePage = lazy(() => import('./pages/AlertGuidePage'));
 const ProPage = lazy(() => import('./pages/ProPage'));
 const MatchDetailPage = lazy(() => import('./pages/MatchDetailPage'));
 const MatchPredictorPage = lazy(() => import('./pages/MatchPredictorPage'));
@@ -49,6 +50,8 @@ function App() {
               <Route path="steam-results" element={<SteamResultsPage />} />
               <Route path="dropping-odds" element={<DroppingOddsPage />} />
               <Route path="dropping-odds/:league" element={<DroppingOddsPage />} />
+              <Route path="compare/pinnacle-odds-dropper" element={<AlertGuidePage guide="comparison" />} />
+              <Route path="football-odds-alerts" element={<AlertGuidePage guide="alerts" />} />
               <Route path="pinnacle-line-moves" element={<PinnacleLineMovesPage />} />
               <Route path="league/:slug" element={<LeaguePage />} />
               <Route path="goals-coming-soon" element={<Navigate to="/tools/rolling-xg" replace />} />

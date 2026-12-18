@@ -1,3 +1,4 @@
+import guides from '../content/alert-guides.json';
 import '../research-ui.css';
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -123,9 +124,9 @@ export default function SteamResultsPage() {
     <div className="steam-results">
       <Helmet>
         <title>Football Steam Move Results and ROI | SteamWatch</title>
-        <meta name="description" content="The full record of SteamWatch Pro steam alerts on football: every alert, the Pinnacle price when it fired, the result, win rate and P/L." />
+        <meta name="description" content="The full record of SteamWatch Pro steam alerts on football: recorded prices, stakes, results, win rate and P/L before commission." />
         <meta property="og:title" content="Steam Results | SteamWatch" />
-        <meta property="og:description" content="The full record of SteamWatch Pro steam alerts on football: every alert, the Pinnacle price when it fired, the result, win rate and P/L." />
+        <meta property="og:description" content="The full record of SteamWatch Pro steam alerts on football: recorded prices, stakes, results, win rate and P/L before commission." />
         <meta property="og:url" content="https://www.steamwatch.io/steam-results" />
         <link rel="canonical" href="https://www.steamwatch.io/steam-results" />
       </Helmet>
@@ -151,8 +152,9 @@ export default function SteamResultsPage() {
       </div>
 
       <div className="mb-5 text-sm leading-relaxed text-slate-400 space-y-2 max-w-[85ch]">
-        <p>Every steam alert sent to SteamWatch Pro members on Telegram since 1 September, followed through to the result. Each alert is logged at the price when it fired.</p>
-        <p>Alerts up to 30 November are 1 unit at the Pinnacle price. From 1 December stakes are 1 or 2 units, at the best bookmaker price recorded when the alert fired. Home, away and draw alerts all count. Alerts on matches still to finish are added once the result is in. Past results are no guarantee of future results.</p>
+        <details id="methodology"><summary className="cursor-pointer font-semibold text-cyan-300">How we calculate alert P/L</summary>
+          <div className="mt-3 space-y-3 [&_a]:text-cyan-300" dangerouslySetInnerHTML={{__html: guides.method}} />
+        </details>
       </div>
       {!league && !daysFilter && <PublicSummary page="steam-results" />}
       <MoveResultsStatus data={data} checkedAt={checkedAt} error={error} />

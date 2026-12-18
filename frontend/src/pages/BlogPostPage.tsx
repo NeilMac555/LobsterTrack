@@ -68,7 +68,7 @@ export default function BlogPostPage() {
         <h3 className="text-lg font-bold text-white mb-3">Track Steam Moves in Real Time</h3>
         <p className="text-slate-400 text-sm mb-5">
           SteamWatch monitors Pinnacle odds across every major European football league, surfacing
-          biggest movers, syndicate action, and closing line shifts — updated every 15 minutes.
+          biggest movers, syndicate action, and closing line shifts — updated at varying intervals.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link

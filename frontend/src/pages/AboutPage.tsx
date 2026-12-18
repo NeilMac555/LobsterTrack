@@ -72,7 +72,7 @@ export default function AboutPage() {
           and closing line shifts.
         </p>
         <p className="text-slate-300 leading-relaxed mb-6">
-          Our data updates every 15 minutes, capturing odds snapshots across 1X2, Over/Under,
+          Our data updates at varying intervals, capturing odds snapshots across 1X2, Over/Under,
           and Asian Handicap markets for the Premier League, La Liga, Bundesliga, Serie A,
           Ligue 1, Champions League, and Europa League.
         </p>
@@ -222,7 +222,7 @@ export default function AboutPage() {
         <p className="text-slate-400 text-sm leading-relaxed">
           Odds data sourced from Pinnacle via The Odds API. Match statistics from
           Opta Analyst, FBref, Transfermarkt, and Scoreroom. All data is collected
-          and processed automatically with updates every 15 minutes.
+          and processed automatically with updates at varying intervals.
         </p>
       </section>
     </div>
