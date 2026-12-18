@@ -1,11 +1,14 @@
+import { ClvCalculator } from './ClvCalculator';
+
 // Rendered both into the initial HTML and into the interactive page.
 const link = 'text-cyan-300 underline underline-offset-4 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300 focus-visible:outline-offset-4';
 const details = 'border-t border-slate-700/60 py-3';
 const summary = 'cursor-pointer font-semibold text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-300';
 
 export function ClosingLinesGuide() {
-  return <section aria-label="About the closing odds archive" className="max-w-[72ch] text-sm leading-relaxed text-slate-300 mb-6">
+  return <section aria-label="About the closing odds archive" className="max-w-5xl text-sm leading-relaxed text-slate-300 mb-6">
     <p className="mb-4">Compare Pinnacle opening and closing odds for football: 1X2, Asian handicaps and goal totals. Choose a league and matchweek, then open a match for its full price history.</p>
+    <ClvCalculator />
     <details className={details}>
       <summary className={summary}>What counts as the closing price?</summary>
       <p className="mt-2">The close is SteamWatch’s last recorded Pinnacle quote before the scheduled kickoff, sourced through The Odds API. It is a captured snapshot, not a guarantee of the final tradable tick. Missing markets stay blank; a missing Pinnacle close is not replaced with another bookmaker.</p>
