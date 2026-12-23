@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
 
     # Stripe
+    # Comma-separated local IDs awaiting manual review. Only applies to reconciliation.
+    stripe_reconcile_hold_user_ids: str = ""
     stripe_secret_key: str = ""
     stripe_publishable_key: str = ""
     stripe_webhook_secret: str = ""

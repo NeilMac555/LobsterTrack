@@ -13,6 +13,7 @@ from app.models.user import User
 from app.models.subscription import Subscription
 from app.api.deps import require_user
 from app.api.ai_referrals import Entry
+from app.services.stripe_access import confirm_downgrade, resolve_owner
 from app.services.email_sender import email_sender
 
 
@@ -351,37 +352,20 @@ async def _handle_checkout_completed(session_data: dict, db: Session):
         return
 
     if not subscription_id:
-        # Some Stripe event orderings deliver checkout.session.completed
-        # before the subscription is attached. Don't bail — we'll still
-        # create the user/sub row and let customer.subscription.created
-        # fill in the stripe_subscription_id when it arrives.
-        logger.warning(
-            "Checkout completed without subscription_id — will activate "
-            "optimistically and wait for subscription event",
-            session_id=session_data.get("id"),
-            customer_id=customer_id,
-        )
+        return
+    stripe.api_key = settings.stripe_secret_key
+    stripe_sub = stripe.Subscription.retrieve(subscription_id)
+    if (stripe_sub.customer != customer_id or stripe_sub.status != "active"
+            or not _is_steamwatch_pro_subscription(stripe_sub.to_dict())):
+        return
 
-    user = db.query(User).filter(User.stripe_customer_id == customer_id).first()
-
-    # Fallback 1: look up by email from the checkout session.
-    # `(... or {})` rather than `... , {}` — Stripe sometimes sends
-    # `customer_details: null` (key present, value null) and `.get(key, {})`
-    # would return None there, then `.get('email')` would throw on None.
     checkout_email = (
         (session_data.get("customer_details") or {}).get("email")
-        or session_data.get("customer_email")
-    )
-
-    if not user and checkout_email:
-        user = db.query(User).filter(User.email == checkout_email).first()
-        if user:
-            user.stripe_customer_id = customer_id
-            logger.info(
-                "Linked Stripe customer via email fallback",
-                email=checkout_email,
-                customer_id=customer_id,
-            )
+        or session_data.get("customer_email") or ""
+    ).lower().strip()
+    user = resolve_owner(db, subscription_id, customer_id, checkout_email)
+    if user and not user.stripe_customer_id:
+        user.stripe_customer_id = customer_id
 
     # Fallback 2: no user at all — they paid via a Stripe Payment Link
     # before signing up on the site. Auto-create the account so Pro access
@@ -458,24 +442,12 @@ async def _handle_checkout_completed(session_data: dict, db: Session):
         sub = Subscription(user_id=user.id)
         db.add(sub)
 
-    # Only overwrite stripe_subscription_id if we actually have one —
-    # otherwise leave whatever's there so a later subscription event can fill it.
-    if subscription_id:
-        sub.stripe_subscription_id = subscription_id
+    sub.stripe_subscription_id = subscription_id
     sub.status = "active"
-
-    # Try to get subscription details from Stripe for period info
-    if subscription_id:
-        try:
-            stripe.api_key = settings.stripe_secret_key
-            stripe_sub = stripe.Subscription.retrieve(subscription_id)
-            period_end = getattr(stripe_sub, "current_period_end", None)
-            if period_end:
-                sub.current_period_end = datetime.utcfromtimestamp(period_end)
-            sub.cancel_at_period_end = getattr(stripe_sub, "cancel_at_period_end", False)
-        except Exception as e:
-            logger.warning("Could not fetch subscription details", error=str(e))
-
+    period_end = getattr(stripe_sub, "current_period_end", None)
+    if period_end:
+        sub.current_period_end = datetime.utcfromtimestamp(period_end)
+    sub.cancel_at_period_end = getattr(stripe_sub, "cancel_at_period_end", False)
     db.commit()
 
     logger.info("Subscription activated", user_id=user.id, subscription_id=subscription_id)
@@ -536,7 +508,14 @@ def _handle_subscription_updated(sub_data: dict, db: Session):
     subscription_id = sub_data.get("id")
     customer_id = sub_data.get("customer")
 
+    if not subscription_id:
+        return
     sub = db.query(Subscription).filter(Subscription.stripe_subscription_id == subscription_id).first()
+
+    if sub_data.get("status") != "active":
+        if sub and sub.status == "active":
+            confirm_downgrade(db, sub, customer_id)
+        return
 
     # If we don't have this subscription row yet, try to find the user by
     # customer_id and create one — covers the case where checkout.session.completed
@@ -545,6 +524,10 @@ def _handle_subscription_updated(sub_data: dict, db: Session):
         user = db.query(User).filter(User.stripe_customer_id == customer_id).first()
         if user:
             sub = db.query(Subscription).filter(Subscription.user_id == user.id).first()
+            if sub and sub.stripe_subscription_id:
+                # A different subscription belongs to this customer. Let
+                # verified checkout or reconciliation choose its replacement.
+                return
             if not sub:
                 sub = Subscription(user_id=user.id)
                 db.add(sub)
@@ -577,14 +560,14 @@ def _handle_subscription_deleted(sub_data: dict, db: Session):
     # ID (price-filter rejected it on creation), we won't find it here
     # and correctly no-op for non-Pro cancellations.
     subscription_id = sub_data.get("id")
+    if not subscription_id:
+        return
     sub = db.query(Subscription).filter(Subscription.stripe_subscription_id == subscription_id).first()
     if not sub:
         return
 
-    sub.status = "canceled"
-    db.commit()
-
-    logger.info("Subscription canceled", subscription_id=subscription_id)
+    if sub.status == "active":
+        confirm_downgrade(db, sub, sub_data.get("customer"))
 
 
 def _handle_payment_failed(invoice_data: dict, db: Session):
@@ -598,9 +581,8 @@ def _handle_payment_failed(invoice_data: dict, db: Session):
     if not sub:
         return
 
-    sub.status = "past_due"
-    db.commit()
-    logger.info("Payment failed (Pro sub flagged past_due)", subscription_id=subscription_id)
+    if sub.status == "active":
+        confirm_downgrade(db, sub, invoice_data.get("customer"))
 
 
 @stripe_router.get("/config/public")

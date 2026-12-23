@@ -26,6 +26,7 @@ import structlog
 from app.config import get_settings
 from app.models import User, Subscription, MagicLink
 from app.models.database import SessionLocal
+from app.services.stripe_access import confirm_downgrade, resolve_owner
 from app.services.email_sender import email_sender
 
 logger = structlog.get_logger()
@@ -40,15 +41,17 @@ class StripeReconciler:
         self.last_run_summary: dict[str, Any] | None = None
         self.last_error: str | None = None
 
+    @staticmethod
+    def _held(user_id: int) -> bool:
+        return str(user_id) in settings.stripe_reconcile_hold_user_ids.replace(" ", "").split(",")
+
     async def reconcile(self) -> dict[str, Any]:
         """
         Pull every active SteamWatch Pro Stripe subscription (filtered by
         price_id so we don't accidentally activate Ghost / WooCommerce
         customers as Pro) and ensure our DB matches.
 
-        Also runs a demotion pass — any local user currently marked 'active'
-        whose email isn't in Stripe's active Pro list gets demoted to
-        'inactive'. Keeps the DB self-healing.
+        Verify missing linked subscriptions directly before revoking access.
         """
         started = datetime.utcnow()
         summary: dict[str, Any] = {
@@ -58,6 +61,7 @@ class StripeReconciler:
             "newly_activated_subs": 0,
             "already_in_sync": 0,
             "demoted": 0,
+            "held_subscriptions": 0,
             "errors": [],
             "new_emails": [],
             "demoted_emails": [],
@@ -84,11 +88,11 @@ class StripeReconciler:
 
         stripe.api_key = settings.stripe_secret_key
 
-        # Build an email-keyed map of every active *SteamWatch Pro* sub.
+        # Build an ID-keyed map of every active *SteamWatch Pro* sub.
         # The `price` filter is load-bearing — without it the list includes
         # every Stripe product in the account.
         try:
-            active_by_email: dict[str, Any] = {}
+            active_by_id: dict[str, Any] = {}
             # Monthly and yearly Pro are separate Stripe prices; a member
             # on either one is a Pro member.
             for price_id in settings.stripe_pro_price_ids:
@@ -98,15 +102,8 @@ class StripeReconciler:
                     limit=100,
                     expand=["data.customer"],
                 ).auto_paging_iter():
-                    customer = sub.customer
-                    email = getattr(customer, "email", None)
-                    if not email:
-                        continue
-                    email = email.lower().strip()
-                    existing = active_by_email.get(email)
-                    if existing is None or sub.created > existing.created:
-                        active_by_email[email] = sub
-            summary["stripe_active_count"] = len(active_by_email)
+                    active_by_id[sub.id] = sub
+            summary["stripe_active_count"] = len(active_by_id)
         except Exception as e:
             logger.error("stripe_reconciler: list subscriptions failed", error=str(e))
             summary["errors"].append(f"List failed: {e}")
@@ -118,10 +115,13 @@ class StripeReconciler:
         db = SessionLocal()
         try:
             # Pass 1 — ensure every legitimate Stripe Pro sub is reflected.
-            for email, stripe_sub in active_by_email.items():
+            for stripe_sub in sorted(active_by_id.values(), key=lambda sub: sub.created):
+                email = (getattr(stripe_sub.customer, "email", None) or "").lower().strip()
                 try:
                     result = await self._reconcile_one(db, email, stripe_sub)
-                    if result == "created_and_activated":
+                    if result == "held":
+                        summary["held_subscriptions"] += 1
+                    elif result == "created_and_activated":
                         summary["newly_created_users"] += 1
                         summary["newly_activated_subs"] += 1
                         summary["new_emails"].append(email)
@@ -136,40 +136,26 @@ class StripeReconciler:
                     logger.error("stripe_reconciler: per-sub error", email=email, error=str(e))
                     summary["errors"].append(msg)
 
-            # Pass 2 — demote any local 'active' user whose email isn't in
-            # the legitimate Pro set AND who has a stripe_customer_id
-            # (meaning they originally paid via Stripe). Comps / manual
-            # force-activates don't get a stripe_customer_id, so they're
-            # protected from auto-demotion here — those are admin decisions
-            # the reconciler must not override.
-            try:
-                legit_emails = set(active_by_email.keys())
-                active_subs = (
-                    db.query(Subscription, User)
-                    .join(User, Subscription.user_id == User.id)
-                    .filter(Subscription.status == "active")
-                    .all()
-                )
-                for sub, user in active_subs:
-                    email_lower = (user.email or "").lower().strip()
-                    if email_lower in legit_emails:
-                        continue  # legit Pro sub
-                    if not sub.stripe_subscription_id:
-                        # No Stripe subscription linked = this was force-
-                        # activated manually (a comp, an admin, the founder).
-                        # Reconciler must never override that.
-                        continue
-                    # Sub WAS tied to a Stripe subscription that's no longer
-                    # in the active Pro list → cancelled / past-due / refund.
-                    sub.status = "inactive"
-                    summary["demoted"] += 1
-                    summary["demoted_emails"].append(user.email)
-                if summary["demoted"] > 0:
-                    db.commit()
-            except Exception as e:
-                db.rollback()
-                logger.error("stripe_reconciler: demotion pass failed", error=str(e))
-                summary["errors"].append(f"Demotion pass: {e}")
+            # Snapshot IDs before individual commits expire ORM instances.
+            candidates = db.query(Subscription.id, Subscription.stripe_subscription_id).filter(
+                Subscription.status == "active", Subscription.stripe_subscription_id.isnot(None)
+            ).all()
+            for row_id, sid in candidates:
+                if not sid or sid in active_by_id:
+                    continue
+                try:
+                    sub = db.query(Subscription).filter_by(
+                        id=row_id, status="active", stripe_subscription_id=sid
+                    ).populate_existing().first()
+                    if sub and self._held(sub.user_id):
+                        summary["held_subscriptions"] += 1
+                    elif sub and confirm_downgrade(db, sub):
+                        summary["demoted"] += 1
+                        summary["demoted_emails"].append(sub.user.email)
+                except Exception as e:
+                    db.rollback()
+                    logger.warning("Stripe downgrade deferred", subscription_id=sid, error=str(e))
+                    summary["errors"].append(f"Verification failed for {sid}: {type(e).__name__}")
         finally:
             db.close()
 
@@ -193,12 +179,16 @@ class StripeReconciler:
     async def _reconcile_one(self, db, email: str, stripe_sub: Any) -> str:
         """
         Ensure a single Stripe active subscription is reflected in our DB.
-        Returns 'created_and_activated' / 'activated' / 'in_sync'.
+        Returns 'held' / 'created_and_activated' / 'activated' / 'in_sync'.
         """
         customer_id = stripe_sub.customer.id if hasattr(stripe_sub.customer, "id") else stripe_sub.customer
         subscription_id = stripe_sub.id
 
-        user = db.query(User).filter(User.email == email).first()
+        user = resolve_owner(db, subscription_id, customer_id, email)
+        if user and self._held(user.id):
+            return "held"
+        if not user and not email:
+            raise ValueError("Unlinked subscription has no customer email")
         newly_created_user = False
 
         if not user:
@@ -207,15 +197,13 @@ class StripeReconciler:
             # auto-create path.
             user = User(email=email, stripe_customer_id=customer_id)
             db.add(user)
-            db.commit()
-            db.refresh(user)
+            db.flush()
             newly_created_user = True
             logger.info("stripe_reconciler: auto-created user", email=email, user_id=user.id)
         elif not user.stripe_customer_id:
             # Existing user paid via Stripe but the customer ID wasn't
             # linked (webhook didn't fire). Link it now.
             user.stripe_customer_id = customer_id
-            db.commit()
 
         sub = db.query(Subscription).filter(Subscription.user_id == user.id).first()
         was_active = bool(sub and sub.status == "active")

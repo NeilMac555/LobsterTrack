@@ -4595,24 +4595,35 @@ async def admin_fix_subscription(
         settings_local = get_settings()
         stripe_lib.api_key = settings_local.stripe_secret_key
 
-        # If user has no stripe_customer_id, search Stripe by email
-        if not user.stripe_customer_id:
-            customers = stripe_lib.Customer.list(email=email, limit=1)
-            if customers.data:
-                user.stripe_customer_id = customers.data[0].id
-                db.commit()
-            else:
-                raise HTTPException(status_code=404, detail=f"No Stripe customer found for {email}")
+        from app.services.stripe_access import resolve_owner
 
-        # Look up active subscriptions for this customer
-        subs = stripe_lib.Subscription.list(customer=user.stripe_customer_id, status="active", limit=1)
-        if not subs.data:
-            subs = stripe_lib.Subscription.list(customer=user.stripe_customer_id, limit=1)
+        if not settings_local.stripe_secret_key or not settings_local.stripe_price_id:
+            raise HTTPException(status_code=503, detail="Stripe Pro not configured")
+        # Never persist the first email match. Duplicate customers can be empty.
+        if user.stripe_customer_id:
+            customer_ids = [user.stripe_customer_id]
+        elif user.subscription and user.subscription.stripe_subscription_id:
+            linked = stripe_lib.Subscription.retrieve(user.subscription.stripe_subscription_id)
+            customer_ids = [linked.customer]
+        else:
+            customer_ids = [c.id for c in stripe_lib.Customer.list(email=email).auto_paging_iter()]
 
-        if not subs.data:
-            raise HTTPException(status_code=404, detail=f"No Stripe subscription found for {email}")
+        matches = {}
+        for customer_id in customer_ids:
+            for price in settings_local.stripe_pro_price_ids:
+                for candidate in stripe_lib.Subscription.list(
+                    customer=customer_id, status="active", price=price
+                ).auto_paging_iter():
+                    matches[candidate.id] = candidate
+        if not matches:
+            raise HTTPException(status_code=404, detail="No active Stripe Pro subscription")
+        if len({m.customer for m in matches.values()}) != 1:
+            raise HTTPException(status_code=409, detail="Multiple paying customers require review")
 
-        stripe_sub = subs.data[0]
+        stripe_sub = max(matches.values(), key=lambda m: m.created)
+        if resolve_owner(db, stripe_sub.id, stripe_sub.customer, email) != user:
+            raise HTTPException(status_code=409, detail="Subscription belongs to another account")
+        user.stripe_customer_id = stripe_sub.customer
 
         # Create or update local subscription record
         sub = db.query(Subscription).filter(Subscription.user_id == user.id).first()
@@ -4622,7 +4633,7 @@ async def admin_fix_subscription(
 
         sub.stripe_subscription_id = stripe_sub.id
         sub.status = stripe_sub.status
-        sub.current_period_end = datetime.utcfromtimestamp(stripe_sub.current_period_end) if stripe_sub.current_period_end else None
+        sub.current_period_end = datetime.utcfromtimestamp(stripe_sub.current_period_end) if getattr(stripe_sub, "current_period_end", None) else None
         sub.cancel_at_period_end = stripe_sub.cancel_at_period_end
         db.commit()
 
@@ -4635,20 +4646,12 @@ async def admin_fix_subscription(
         }
     except HTTPException:
         raise
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Check Stripe account linkage") from e
     except Exception as e:
-        # Fallback: just force-activate if Stripe lookup fails
-        sub = db.query(Subscription).filter(Subscription.user_id == user.id).first()
-        if not sub:
-            sub = Subscription(user_id=user.id)
-            db.add(sub)
-        sub.status = "active"
-        db.commit()
-        return {
-            "fixed": True,
-            "email": email,
-            "subscription_status": "active",
-            "note": f"Force-activated (Stripe lookup failed: {str(e)})",
-        }
+        db.rollback()
+        raise HTTPException(status_code=502, detail="Stripe repair failed") from e
 
 
 @router.post("/admin/force-activate")
